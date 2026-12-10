@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>特殊選才寫作引導</title>
-<meta name="claude:search" content="給草屯商工高三學生使用的特殊選才寫作引導工作坊。學生先選定要申請的科技大學校系，抄下系上的課程地圖與學程，盤點高職三年的課程、專題、證照與競賽，逐門對照系上課程做成課程銜接表，寫出以修課規劃為核心的申請動機；再從畢業後的就業職務或碩士方向倒推需要的能力，排出四年讀書計畫。可以把系上的科目表 PDF 拖進來自動分年級。頁面以藍色路線圖呈現八個站點，可複製或下載成果，並可請 Claude 潤飾與健檢。類似備審資料學習單、升學輔導工作坊。">
+<title>申請動機問答</title>
+<meta name="claude:search" content="給草屯商工高三學生用的特殊選才申請動機問答引導。一題一頁：選定科技大學校系、把系上科目表 PDF 拖進來自動分年級、挑出高職修過的課、找出接得上與要補強的系上課程、寫修課主軸與未來方向，最後自動組成申請動機草稿並檢查。藍色路線圖顯示題目進度，可下載進度檔換電腦接著寫。類似備審資料學習單。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -61,14 +61,14 @@ li.cur .lb{font-weight:900}
 </style>
 <header class="top">
   <div class="in">
-    <p class="kick">給草屯商工高三同學｜國立科大特殊選才</p>
-    <h1>申請動機＋讀書計畫 引導工作坊</h1>
-    <p class="sub">申請動機：把高職三年學到的，一門一門對準系上開的課，說清楚你想怎麼修。讀書計畫：從畢業後的工作或碩士倒推，列出需要的能力，排成四年的發展計畫。</p>
-    <p class="sub note2">範例會依你的科別和目標系自動切換。可以分好幾堂課寫：每堂課結束按「下載進度檔」，下次在任何電腦按「上傳進度檔」接著寫。用學校共用電腦，下載後記得按「清除這台電腦的資料」。</p>
+    <p class="kick">給草屯商工高三同學｜國立科大特殊選才｜第 1 部：申請動機</p>
+    <h1>申請動機 問答引導</h1>
+    <p class="sub">回答 8 個問題：你高職學了什麼、接得上系上哪些課、想怎麼修、想往哪裡去。頁面會用你的答案組好草稿，你再改成自己的話。</p>
+    <p class="sub note2">範例會依你的科別和目標系自動切換。寫的內容會自動存在這台電腦；換電腦前按「下載進度檔」，到另一台按「上傳進度檔」就能接著寫。</p>
     <div class="savebar"><button class="pj sv dl-only" data-act="saveFile">下載進度檔</button><label class="pj sv" for="loadf">上傳進度檔<input type="file" id="loadf" accept=".json,application/json"></label><button class="pj sv clr" data-act="reset">清除這台電腦的資料</button><span id="savest" aria-live="polite"></span></div>
     <div class="loadask" id="loadask" hidden></div>
     <div class="projs" id="projs"></div>
-    <nav class="scroll" aria-label="步驟"><ol class="route" id="route"></ol></nav>
+    <nav class="scroll" aria-label="題目"><ol class="route" id="route"></ol></nav>
   </div>
 </header>
 
@@ -141,6 +141,13 @@ details.case summary{cursor:pointer;font-weight:700}
 </div>
 
 <style>
+.qn{font-size:14px;font-weight:700;color:var(--ac);margin:0 0 6px}
+.h3{font-size:20px;font-weight:900;margin:30px 0 10px}
+.next{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:28px}.next .btn{text-decoration:none;display:inline-block}
+details.inl{display:inline-block}details.inl summary{list-style:none;display:inline-flex;align-items:center}details.inl[open]{display:block;width:100%}
+.hint.warn{color:var(--ac)}
+.ps.me .d{box-shadow:0 0 0 5px color-mix(in srgb,var(--ac) 35%,transparent)}
+.pmap{grid-template-columns:repeat(6,minmax(0,1fr))}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 .box{border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;background:var(--card)}
@@ -218,6 +225,7 @@ details.sugg summary{cursor:pointer;font-weight:700}
 
 <script>
 {
+const MODE='motive';
 const KEY='ttvs-special-v1';
 const SCHOOLS=['國立臺灣科技大學','國立臺北科技大學','國立雲林科技大學','國立高雄科技大學','國立屏東科技大學','國立虎尾科技大學','國立勤益科技大學','國立臺中科技大學','國立澎湖科技大學','國立臺北商業大學','國立高雄餐旅大學','國立臺北護理健康大學'];
 const ROUTES=['四技二專特殊選才（技職特才及實驗教育組）','一般大學特殊選才','其他管道'];
@@ -323,323 +331,6 @@ const SITE={'國立臺灣科技大學':'ntust.edu.tw','國立雲林科技大學'
 const OUT=[['','共通','TOEIC 或全民英檢（不少科大有英文畢業門檻）、MOS、TQC'],['it','資訊／資管','APCS、ITS Python、網頁設計乙級、雲端入門認證'],['fin','會計／財金','會計事務乙級、證券商業務員、投信投顧業務員、金融市場常識與職業道德、理財規劃人員、ERP 規劃師'],['biz','商管／行銷','Google Analytics 認證、門市服務乙級、專案管理入門認證'],['mech','機械／自動化','電腦輔助機械設計製圖乙級、機械加工乙級、SOLIDWORKS CSWA'],['civ','營建／冷凍空調','冷凍空調裝修乙級、配管乙級、AutoCAD 認證'],['lang','外語／觀光','TOEIC 進階分數、第二外語檢定（如日檢）'],['','讀碩士','專題研究成果、競賽或研討會發表、班排名、英文檢定']];
 function searchUrl(){const p=P(),s=p.school.trim(),d=p.dept.replace(/\(.*?\)|（.*?）/g,'').trim();const q=`${s} ${d} 四技 日間部 科目表 OR 學分計畫表 OR 課程地圖 OR 課程架構`+(SITE[s]?` site:${SITE[s]}`:'');return 'https://www.google.com/search?q='+encodeURIComponent(q)}
 
-const STEPS=['選定校系','讀懂課程規劃','盤點高職三年','課程銜接','申請動機','終點與能力','四年讀書計畫','產出與健檢'];
-const LAST=STEPS.length-1;
-const PH=[['pre','入學前','補足缺口'],['y1','大一','打穩基礎'],['y2','大二','建立核心'],['y3','大三','專業深化'],['y4','大四','整合衝刺']];
-const PATHS=['就業','碩士','先就業再讀碩士'];
-const BT=['延伸','補強','全新'];
-const BTH={'延伸':['高職學過，系上帶你往更深一層。寫出你已經會什麼、想再學到什麼。','例：高職只做過單一公司的帳，想學帳務怎麼接上採購、生產與銷售'],'補強':['高職碰過但不夠，要靠這門課補齊。寫出你目前不足的地方。','例：只用 Arduino 寫過簡單判斷，缺少正式的程式訓練'],'全新':['高職沒有接觸，要從零開始。寫出你打算怎麼先準備。','例：沒學過統計，錄取後先用線上課程預習']};
-const AB={'就業':['專業核心技術','專業證照','實務經驗（實習）','作品集或專題成果','資料分析與工具運用','溝通與團隊協作','英文能力'],'碩士':['專業理論基礎','研究方法與統計','程式或分析工具','英文文獻閱讀','專題研究經驗','學業成績與排名','口頭報告與學術寫作']};
-AB['先就業再讀碩士']=[...new Set([...AB['就業'],...AB['碩士']])];
-const PHG={y3:['例：加入老師的實驗室做專題研究；修「研究方法」','例：專題研究完成初步成果、班排前 20%'],y4:['例：大四上報名碩士班甄試；專題整理成甄試作品','例：完成甄試備審與面試、專題參加競賽或發表']};
-const MS=[
-['t1','base','高職三年的學習基礎','把三年歸納成 2～3 項能力，每項附一個課程、專題、證照或競賽的證據（最好有數字）。不寫流水帳、不寫感想。',150,300,'例：帳務、程式、資料——三年練成的三件事'],
-['t2','align','對準系上的課程規劃','照課程銜接表寫：高職哪段學習接上系上哪些課（延伸），哪些不足要靠哪些課補強。至少用「」點名 3 門系上課程。',200,400,'例：從會計軟體走到企業資源規劃'],
-['t3','how','我想怎麼修課','說出修課主軸：選哪個學程或模組、必修怎麼打底、專業選修怎麼挑、專題和實習怎麼安排，以及為什麼這樣修。',150,300,'例：以 ERP 學程為主軸的四年修課'],
-['t4','future','這樣修，通往哪裡','一兩句帶出方向：就業的職務，或碩士的研究領域。細節留給讀書計畫。',50,150,'例：成為懂財務的系統分析師']];
-const TPL={
-base:['高職三年，我在{科}練成三件事：{能力一}、{能力二}、{能力三}。'],
-align:['我在高職「{課名}」已經能{會做的事}；貴系{大幾}的「{課名}」能把它延伸到{更深的層次}。','我目前不足的是{缺口}，所以需要靠「{課名}」補強。'],
-how:['我打算以{學程或模組}為修課主軸：大一大二先修「{課名}」「{課名}」打底，大三進入{學程}，大四用{專題或實習}把所學整合。','這樣排的理由是：{理由}。'],
-future:['這樣修完四年，我希望{就業：成為某職務／升學：進入某研究所研究某領域}。要具備的能力與四年安排，詳見讀書計畫。']};
-const CLICHE=['從小','一直以來','離家近','交通便利','頂尖','充滿熱忱','學以致用','多元發展','綜合能力','多方面','資源豐富','完善的','努力學習','回饋社會'];
-const TL=[[[2026,12,14],[2026,12,18],'網路報名：一次選定最多 6 個校系（繳費到 12/17 24:00）'],[[2027,1,7],null,'資格審查結果查詢'],[[2027,1,11],[2027,1,15],'上傳備審：每校系 1 個 PDF、10MB 內，每天 21:00 關閉，確定送出後不能改'],[[2027,1,22],[2027,1,30],'各校指定項目甄審（面試、實作）'],[[2027,2,17],[2027,2,19],'公告甄審結果、登記就讀志願序'],[[2027,2,24],null,'統一分發放榜']];
-
-function uid(){return 'e'+Math.random().toString(36).slice(2,9)}
-const newPlan=()=>Object.fromEntries(PH.map(([k])=>[k,{ab:[],cs:[],how:'',proof:''}]));
-const newP=()=>({school:'',dept:'',route:ROUTES[0],qual:'',score:'',docs:'',goals:'',comps:[],y1:'',y2:'',y3:'',y4:'',mods:'',feat:'',career:'',raw:'',bridge:[],focus:'',m:{t1:'',base:'',t2:'',align:'',t3:'',how:'',t4:'',future:''},end:{path:'就業',goal:'',field:'',src:''},abil:[],plan:newPlan(),ai:'',aiKind:''});
-const fresh=()=>({v:2,name:'',ke:'',exps:[],cur:0,step:0,ps:[newP()],savedAt:'',savedHash:0});
-const str=v=>typeof v==='string'?v:'';
-function fixP(p){p=p&&typeof p==='object'?p:{};const r=Object.assign(newP(),p);const om=p.m||{};
-r.m=Object.assign(newP().m,om);
-if('spark' in om||'proof' in om||'why' in om||'self' in om){r.m.base=r.m.base||[str(om.spark),str(om.proof)].filter(s=>s.trim()).join('\n');r.m.align=r.m.align||str(om.why);r.m.future=r.m.future||str(om.self);r.m.t2=str(om.t3);r.m.t3='';r.m.t4=str(om.t4);['spark','proof','why','self'].forEach(k=>delete r.m[k])}
-r.end=Object.assign(newP().end,p.end||{});if(!PATHS.includes(r.end.path))r.end.path='就業';
-const op=p.plan||{};r.plan=newPlan();PH.forEach(([k])=>{const x=op[k]||{};r.plan[k]={ab:Array.isArray(x.ab)?x.ab.map(String):[],cs:Array.isArray(x.cs)?x.cs.map(String):[],how:'how' in x?str(x.how):[x.goal,x.self,x.skill].map(str).filter(s=>s.trim()).join('；'),proof:str(x.proof)}});
-if(op.after&&str(op.after.goal)&&!r.end.goal)r.end.goal=op.after.goal;
-if(str(p.thesis)&&!r.focus)r.focus=p.thesis;if(str(p.gap)&&!r.plan.pre.how)r.plan.pre.how=p.gap;
-r.comps=Array.isArray(r.comps)?r.comps.map(str):[];
-r.bridge=Array.isArray(r.bridge)?r.bridge.map(b=>Object.assign({c:'',type:'延伸',from:[],when:'',note:''},b)).filter(b=>b.c):[];r.bridge.forEach(b=>{if(!Array.isArray(b.from))b.from=[];if(!BT.includes(b.type))b.type='延伸'});
-r.abil=Array.isArray(r.abil)?r.abil.map(a=>Object.assign({id:uid(),name:'',why:'',check:''},a)):[];
-['links','star','thesis','gap'].forEach(k=>delete r[k]);return r}
-function fix(d){const o=Object.assign(fresh(),d&&typeof d==='object'?d:{});o.v=2;o.ps=Array.isArray(o.ps)&&o.ps.length?o.ps.map(fixP):[newP()];if(!Array.isArray(o.exps))o.exps=[];o.exps=o.exps.map(e=>Object.assign({id:uid(),cat:'專業課程',title:'',when:'',did:'',result:'',learned:''},e));o.cur=Math.min(Math.max(0,+o.cur||0),o.ps.length-1);o.step=Math.min(Math.max(0,+o.step||0),LAST);return o}
-let S;try{S=fix(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){S=fresh()}
-let tSave;
-function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function saveSoon(){clearTimeout(tSave);tSave=setTimeout(()=>{saveNow();renderHead()},350)}
-
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const get=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
-function set(p,v){const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v}
-const P=()=>S.ps[S.cur];
-const pp=()=>'ps.'+S.cur;
-const len=t=>String(t||'').replace(/\s/g,'').length;
-const splitC=t=>[...new Set(String(t||'').split(/[\n,，、;；]+/).map(s=>s.replace(/^[\s「『"(（]+|[\s」』")）]+$/g,'').trim()).filter(Boolean))];
-const courses=y=>splitC(P()[y]);
-const allCourses=()=>[...new Set(['y1','y2','y3','y4'].flatMap(courses))];
-const yl=c=>{const j=['y1','y2','y3','y4'].findIndex(y=>courses(y).includes(c));return j<0?'':'大'+'一二三四'[j]};
-const mods=()=>String(P().mods||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.split(/[：:]/);return {n:m[0].trim(),cs:splitC(m.slice(1).join('：'))}});
-const compsF=()=>P().comps.map((c,i)=>({c:String(c).trim(),i})).filter(x=>x.c);
-const abilF=()=>P().abil.filter(a=>a.name.trim());
-const deptName=()=>(P().school+P().dept)||'這個系';
-const expBy=id=>S.exps.find(e=>e.id===id);
-const short=(s,n=9)=>s.length>n?s.slice(0,n)+'…':s;
-const grad=()=>P().end.path!=='就業';
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
-
-function fld(path,o={}){const id='f-'+path.replace(/\./g,'-');const v=get(path)??'';
-const lab=o.label?`<label for="${id}">${esc(o.label)}</label>`:'';const hint=o.hint?`<p class="hint">${o.hint}</p>`:'';
-const ctl=o.rows?`<textarea id="${id}" data-k="${path}" rows="${o.rows}" placeholder="${esc(o.ph||'')}"${o.live?' data-live="1"':''}>${esc(v)}</textarea>`:`<input id="${id}" data-k="${path}" value="${esc(v)}" placeholder="${esc(o.ph||'')}"${o.list?` list="${o.list}"`:''}${o.live?' data-live="1"':''}${o.rr?' data-rr="1"':''}${o.dh?' data-dh="1"':''}>`;
-const cnt=o.min?`<div class="cnt" data-count="${path}" data-min="${o.min}" data-max="${o.max}"></div>`:o.cm?`<div class="cnt" data-cm="${path}"></div>`:'';
-return `<div class="q">${lab}${hint}${ctl}${cnt}</div>`}
-function sel(path,opts,label,rr){const id='f-'+path.replace(/\./g,'-');const v=get(path);return `<div class="q"><label for="${id}">${esc(label)}</label><select id="${id}" data-k="${path}"${rr?' data-rr="1"':''}>${opts.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)||'（請選擇）'}</option>`).join('')}</select></div>`}
-function updateCounters(){document.querySelectorAll('[data-count]').forEach(el=>{const n=len(get(el.dataset.count));const a=+el.dataset.min,b=+el.dataset.max;el.textContent=`${n} 字｜建議 ${a}～${b}`;el.classList.toggle('off',n>0&&(n<a||n>b))});
-document.querySelectorAll('[data-cm]').forEach(el=>{el.textContent=`已辨識 ${splitC(get(el.dataset.cm)).length} 門課`});
-const tot=$('#mtotal');if(tot){const m=P().m;tot.textContent=`申請動機合計 ${len(m.base+m.align+m.how+m.future)} 字（建議 600～1,100）`}}
-
-function covered(){const p=P();return abilF().filter(a=>PH.some(([k])=>p.plan[k].ab.includes(a.id)))}
-function done(i){const p=P();switch(i){
-case 0:return !!(p.school.trim()&&p.dept.trim());
-case 1:return ['y1','y2','y3','y4'].every(y=>courses(y).length);
-case 2:return S.exps.filter(e=>e.did.trim()&&e.result.trim()).length>=3;
-case 3:return p.bridge.length>=5&&!!p.focus.trim();
-case 4:return len(p.m.base+p.m.align+p.m.how+p.m.future)>=400;
-case 5:return !!p.end.goal.trim()&&abilF().length>=4;
-case 6:{const a=abilF();return a.length>0&&covered().length===a.length&&PH.filter(([k])=>p.plan[k].ab.length).length>=4}
-default:return checks().every(c=>c[0])}}
-
-const snapHash=()=>{const t=JSON.stringify({...S,step:0,cur:0,savedAt:'',savedHash:0});let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
-const hasData=()=>S.exps.length>0||S.ps.some(p=>p.school.trim()||p.dept.trim()||p.y1.trim()||p.bridge.length||p.abil.length);
-const dirty=()=>hasData()&&snapHash()!==S.savedHash;
-function saveStatus(){const e=$('#savest');if(!e)return;e.innerHTML=!hasData()?'每堂課結束按「下載進度檔」，下次在任何電腦上傳就能接著寫。':S.savedAt&&!dirty()?`已存成進度檔（${esc(S.savedAt)}）`:S.savedAt?`上次存檔 ${esc(S.savedAt)}，<b>之後的修改還沒下載</b>`:'<b>這次寫的內容還沒下載成進度檔</b>'}
-function renderHead(){saveStatus();
-$('#projs').innerHTML=S.ps.map((p,i)=>`<button class="pj${i===S.cur?' on':''}" data-act="proj" data-i="${i}">${esc((p.school.replace(/^國立/,'').replace('科技大學','科大')+' '+p.dept).trim()||'志願 '+(i+1))}</button>`).join('')+(S.ps.length<6?`<button class="pj" data-act="addProj">＋ 新增志願</button>`:'');
-$('#route').innerHTML=STEPS.map((s,i)=>`<li class="${i===S.step?'cur':done(i)?'done':''}"><button class="st" data-act="go" data-i="${i}"${i===S.step?' aria-current="step"':''}><span class="dot">${done(i)&&i!==S.step?'✓':i+1}</span><span class="lb">${s}</span></button></li>`).join('');
-const c=$('#route li.cur'),nv=$('#route').parentNode;if(c&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft+=c.getBoundingClientRect().left-nv.getBoundingClientRect().left-nv.clientWidth/2+c.offsetWidth/2}
-function navb(){const i=S.step;return `<div class="navb">${i>0?`<button class="btn ghost" data-act="go" data-i="${i-1}">← ${STEPS[i-1]}</button>`:'<span></span>'}${i<LAST?`<button class="btn" data-act="next">下一站：${STEPS[i+1]} →</button>`:''}</div>`}
-
-/* ---------- 1 選定校系 ---------- */
-const deptOpts=()=>(S116[P().school.trim()]||(KE[S.ke]||KE['其他']).d).map(s=>`<option value="${esc(s)}">`).join('');
-function refreshDeptHelp(){const d=$('#dhelp');if(d)d.innerHTML=deptHelp();const l=$('#dl-dept');if(l)l.innerHTML=deptOpts()}
-function deptHelp(){const p=P(),sc=p.school.trim(),L=S116[sc],d=p.dept.trim(),ke=KE[S.ke]||KE['其他'];
-if(L)return `<div class="q"><span class="lab">${esc(sc)}在 116 技職特才組有招生的系（點一下帶入）</span><div class="chips">${L.map(x=>`<button class="chip${d===x?' on':''}" data-act="pickDept" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="hint">依 116 學年度四技二專特殊選才簡章附錄一整理。標「資安人才」「願景計畫」的名額另有資格限制，以簡章為準。</p>${d&&!L.includes(d)&&p.route===ROUTES[0]?`<p class="hint" style="color:var(--ac)">「${esc(d)}」不在這所學校的 116 技職特才組名單上，請核對系名或簡章。</p>`:''}</div>`;
-return `${sc&&/^國立/.test(sc)&&p.route===ROUTES[0]?`<p class="hint" style="color:var(--ac)">「${esc(sc)}」不在 116 技職特才組的國立學校名單上（或名稱打法不同），請從清單選校名，或核對簡章。</p>`:''}${ke.d.length?`<p class="hint">${esc(S.ke)}常見的方向：${ke.d.map(esc).join('、')}（系名依各校而異）</p>`:''}`}
-function s0(){const k=pp(),ke=KE[S.ke]||KE['其他'];
-return `<h2>你要申請哪一個校系？</h2><p class="lead">每一份申請動機和讀書計畫，都只寫給一個校系，因為你要對準的是「這個系」開的課。先把目標定下來；要報好幾個志願，就用上方「＋ 新增志願」各做一份。</p>
-${fld('name',{label:'姓名（只用來命名進度檔，不會寫進稿子）',ph:'例：王小明'})}<div class="g2">${sel('ke',['',...Object.keys(KE)],'我就讀的科別',1)}${sel(k+'.route',ROUTES,'招生管道')}
-${fld(k+'.school',{label:'目標學校',ph:'例：國立虎尾科技大學',list:'dl-sch',dh:1})}${fld(k+'.dept',{label:'目標系（組）',ph:ke.d[0]?'例：'+ke.d[0]:'例：資訊管理系',list:'dl-dept',dh:1})}</div>
-<datalist id="dl-sch">${[...new Set([...Object.keys(S116),...SCHOOLS])].map(s=>`<option value="${s}">`).join('')}</datalist><datalist id="dl-dept">${deptOpts()}</datalist>
-<div id="dhelp">${deptHelp()}</div>
-${fld(k+'.qual',{label:'我符合的資格條件',rows:3,hint:'打開簡章附錄裡這個校系的「甄審辦法」，把「資格條件」中你符合的那一條抄下來，再寫上你的證明。',ph:'例：參加全國性競賽獲前三名者。我的證明：台灣智慧型機器人大賽相撲組第三名獎狀'})}
-<div class="g2">${fld(k+'.score',{label:'指定項目與配分',ph:'例：備審資料審查 50%、面試 50%'})}${fld(k+'.docs',{label:'備審要繳的項目',ph:'例：自傳、申請動機、讀書計畫、特殊表現證明'})}</div>
-${navb()}`}
-
-/* ---------- 2 讀懂課程規劃 ---------- */
-function s1(){const k=pp(),p=P();const ac=allCourses(),md=mods();
-const ok=[[['y1','y2','y3','y4'].every(y=>courses(y).length),'四個年級都抄到課'],[ac.length>=15,'整張課程地圖抄了 15 門以上'],[md.length>=1,'找到至少 1 個學程或模組'],[p.feat.trim().length>=6,'找到實習、產學或實驗室資源']];
-return `<h2>讀懂「${esc(deptName())}」的課程規劃</h2><p class="lead">申請動機要做的，是把你的高職所學對準系上開的課。所以先把系上的課程規劃搬進來：每個年級開什麼課、專業選修分成哪些學程或模組、有哪些實習與資源。後面每一站都會直接點選這些課名。</p>
-<div class="box imp"><h3>不用自己打課名：把系上的科目表 PDF 拖進來</h3><ol class="st3"><li>${p.school.trim()&&p.dept.trim()?`<a class="btn ghost" href="${esc(searchUrl())}" target="_blank" rel="noopener">找「${esc(deptName())}」的課程表</a>`:'先在第 1 站填好學校和系，這裡會出現搜尋按鈕。'}</li><li>下載系上公告的「科目表」「學分計畫表」或「課程地圖」PDF，選最新入學年度的版本。</li><li>拖進下面的框，或點一下選檔。頁面會自動把課分到大一～大四。</li></ol>
-<label class="drop" id="drop"><input type="file" accept="application/pdf,.pdf" id="pdfin"><span>把 PDF 拖到這裡，或<b>點一下選檔</b></span></label><p class="hint" id="pdfst" aria-live="polite">${esc(pdfMsg)}</p></div>
-<div class="box ai-only"><h3>請 Claude 整理（比自動分類更準）</h3><p class="hint">讀進來的 PDF 文字會自動放在這裡；系上只有網頁的話，也可以把整段文字複製貼上。Claude 會分好放進下面的欄位，課名照原文，不會自己編。</p>
-<textarea data-k="${k}.raw" rows="5" placeholder="在這裡貼上系網文字…">${esc(p.raw)}</textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="org">請 Claude 整理</button><span class="hint" id="orgst" style="margin:0"></span></div></div>
-<div class="q"><span class="lab">課程地圖（各年級開的課）</span><p class="hint">課名之間用頓號、逗號或換行分開。必修全抄，選修挑你看得懂、想修的；找「最新入學年度」適用的科目表。</p>
-<div class="g4">${['y1','y2','y3','y4'].map((y,j)=>fld(k+'.'+y,{label:'大'+'一二三四'[j],rows:4,cm:1,ph:ex().y[j]})).join('')}</div></div>
-${fld(k+'.mods',{label:'學程或課程模組',rows:3,hint:'一行一個，格式「名稱：課名、課名」。很多科大把專業選修分成學程或模組——這是你寫「想怎麼修課」的主要依據。',ph:ex().mods})}
-${fld(k+'.feat',{label:'實習、產學與其他資源',rows:2,hint:'校外實習、產學合作、實驗室、證照輔導、國際交流——挑你真的會用到的。',ph:ex().feat})}
-${fld(k+'.career',{label:'畢業出路（就業職務、升學方向）',rows:2,ph:ex().career})}
-<details class="sugg"><summary>選填：教育目標與核心能力</summary><p class="hint" style="margin-top:8px">有些甄審辦法會提到系上的核心能力，抄下來可以讓 Claude 寫稿時用到，不填也沒關係。</p>
-${fld(k+'.goals',{label:'教育目標',rows:2,ph:'例：培育能規劃企業資訊系統的實務人才'})}
-<div class="clist">${p.comps.map((c,i)=>`<div class="ci"><input data-k="${k}.comps.${i}" value="${esc(c)}" placeholder="核心能力" aria-label="核心能力 ${i+1}"><button class="x" data-act="delComp" data-i="${i}" aria-label="刪除這項">✕</button></div>`).join('')}</div><button class="chip add" data-act="addComp" style="margin-top:10px">＋ 核心能力</button></details>
-<ul class="mini">${ok.map(([b,t])=>`<li class="${b?'ok':''}">${t}</li>`).join('')}</ul>${navb()}`}
-
-/* ---------- 3 盤點高職三年 ---------- */
-function s2(){const ke=KE[S.ke]||KE['其他'];const sug=Object.entries(ke.c);const order=[...S.exps.keys()];
-return `<h2>盤點你的高職三年</h2><p class="lead">申請動機最重要的素材，是你修過的<b>課程、選修與專題</b>；證照、競賽、社團是加分的證據。每一段都寫成「行動 → 成果 → 學到」。這裡的內容會共用在你所有志願。</p>
-${sug.length?`<details class="sugg" open><summary>先從本校${esc(S.ke)}的課程挑（點一下就加入）</summary><p class="hint" style="margin-top:8px">科目名稱參考本校課程計畫書，以你實際修過的為準。挑「做出成果」或「和目標系有關」的課，至少 3 門。</p>${sug.map(([cat,list])=>`<p class="yl">${cat}</p><div class="chips">${list.map(t=>{const has=S.exps.some(e=>e.title===t);return `<button class="chip${has?' on':''}" data-act="addExp" data-cat="${cat}" data-t="${esc(t)}"${has?' disabled':''}>${esc(t)}</button>`}).join('')}</div>`).join('')}</details>`:`<p class="hint">在第一站選好科別，這裡會出現本校課程清單讓你挑。</p>`}
-<div class="q"><span class="lab">新增其他經歷</span><div class="chips">${CATS.map(c=>`<button class="chip add" data-act="addExp" data-cat="${c}">＋ ${c}</button>`).join('')}</div></div>
-${S.exps.length?order.map(i=>expCard(S.exps[i],i)).join(''):`<p class="empty">還沒有經歷。至少寫 5 段：3 門高職課程、選修或專題，加上 2 段證照、競賽或社團。</p>`}
-${navb()}`}
-function expCard(e,i){const k='exps.'+i,h=ch(e.cat);
-return `<article class="exp"><div class="hd"><select data-k="${k}.cat" aria-label="類別">${CATS.map(c=>`<option${c===e.cat?' selected':''}>${c}</option>`).join('')}</select><input class="t" data-k="${k}.title" value="${esc(e.title)}" placeholder="名稱，例：會計軟體應用" aria-label="名稱"><input class="w" data-k="${k}.when" value="${esc(e.when)}" placeholder="高二上" aria-label="時間"><button class="x" data-act="delExp" data-i="${i}" aria-label="刪除這段經歷">✕</button></div>
-<label for="d-${e.id}">我做了什麼（動詞開頭，寫你親手做的事）</label><textarea id="d-${e.id}" data-k="${k}.did" rows="2" placeholder="${esc(h[0])}">${esc(e.did)}</textarea>
-<div class="g2"><div><label for="r-${e.id}">成果（分數、名次、作品、證照）</label><input id="r-${e.id}" data-k="${k}.result" value="${esc(e.result)}" placeholder="${esc(h[1])}"></div><div><label for="l-${e.id}">練成的能力（不是感想）</label><input id="l-${e.id}" data-k="${k}.learned" value="${esc(e.learned)}" placeholder="${esc(h[2])}"></div></div>
-<div class="row" style="margin-top:10px"><button class="tool ai-only" data-act="fu" data-src="exp" data-i="${i}">請 Claude 追問我</button></div><div class="fu" id="fu-exp-${i}" aria-live="polite"></div></article>`}
-
-/* ---------- 4 課程銜接 ---------- */
-function bsum(){const b=P().bridge;const n=t=>b.filter(r=>r.type===t).length;const e=n('延伸'),f=n('補強'),z=n('全新');
-let tip='';if(!b.length)tip='從上面挑 6～10 門課開始。';else if(e<2)tip='「延伸」少於 2 門：委員看不出你有基礎，回第 3 站補上相關的高職課程。';else if(z>b.length/2)tip='「全新」超過一半：記得在讀書計畫的入學前安排預習。';else if(b.length<5)tip='再挑幾門，至少 5 門。';else tip='比例很好：有基礎可延伸，也誠實面對要補的地方。';
-return `<span>延伸 <b>${e}</b></span><span>補強 <b>${f}</b></span><span>全新 <b>${z}</b></span><span class="hint" style="margin:0">${tip}</span>`}
-function s3(){const p=P(),k=pp(),ac=allCourses();
-if(!ac.length)return `<h2>課程銜接</h2><p class="empty">這一站需要系上的課程地圖。<br><button class="btn" style="margin-top:12px" data-act="go" data-i="1">回第 2 站抄課程</button></p>${navb()}`;
-const inB=c=>p.bridge.some(r=>r.c===c);
-return `<h2>課程銜接：你的高職三年，接上系上哪些課？</h2><p class="lead">從系上課程挑 6～10 門你最想修、或最關鍵的課，一門一門對照你的高職學習：是往上<b>延伸</b>、需要<b>補強</b>，還是<b>全新</b>挑戰。這張表就是申請動機的骨架。</p>
-<div class="q"><span class="lab">從課程地圖挑課（點一下加入或移除）</span>${['y1','y2','y3','y4'].map((y,j)=>courses(y).length?`<p class="yl">大${'一二三四'[j]}</p><div class="chips">${courses(y).map(c=>`<button class="chip${inB(c)?' on':''}" data-act="addBr" data-c="${esc(c)}" aria-pressed="${inB(c)}">${esc(c)}</button>`).join('')}</div>`:'').join('')}</div>
-<div class="sumb" id="bsum">${bsum()}</div>
-${p.bridge.map((r,i)=>{const b=`${k}.bridge.${i}`;return `<article class="br" data-t="${r.type}"><div class="bh"><b>「${esc(r.c)}」</b><span class="yt">${yl(r.c)}</span><button class="x" data-act="delBr" data-i="${i}" aria-label="移除這門課">✕</button></div>
-<div class="seg" role="group" aria-label="銜接類型">${BT.map(t=>`<button class="sg${r.type===t?' on':''}" data-act="btype" data-i="${i}" data-t="${t}" aria-pressed="${r.type===t}">${t}</button>`).join('')}</div><p class="hint" style="margin-top:6px">${BTH[r.type][0]}</p>
-<label>我的高職基礎（點選相關的課程或經歷）</label>${S.exps.length?`<div class="chips">${S.exps.map(e=>`<button class="chip${r.from.includes(e.id)?' on':''}" data-act="bfrom" data-i="${i}" data-e="${e.id}" aria-pressed="${r.from.includes(e.id)}">${esc(e.title||'（未命名）')}</button>`).join('')}</div>`:`<p class="hint">先到第 3 站寫高職課程和經歷。</p>`}
-<div class="g2"><div><label for="w-${i}">我想怎麼修</label><input id="w-${i}" data-k="${b}.when" value="${esc(r.when)}" placeholder="例：${yl(r.c)||'大二'}必修；和學程一起修"></div><div><label for="n-${i}">銜接說明（一句話）</label><input id="n-${i}" data-k="${b}.note" value="${esc(r.note)}" placeholder="${esc(ex().br[r.type])}"></div></div></article>`}).join('')}
-${fld(k+'.focus',{label:'我的修課主軸',rows:3,hint:'公式：我打算以＿＿（學程或模組）為主軸，大一大二先修＿＿打底，大三進入＿＿，大四用＿＿（專題或實習）整合。',ph:ex().focus,min:40,max:160})}
-${navb()}`}
-
-/* ---------- 5 申請動機 ---------- */
-function s4(){const p=P(),k=pp();const exl=[...S.exps].sort((a,b)=>(HSC.includes(b.cat)?1:0)-(HSC.includes(a.cat)?1:0));const ac=allCourses(),md=mods();
-const cchips=path=>ac.length?`<p class="lab" style="margin-top:8px">插入系上課名</p><div class="chips">${ac.map(c=>`<button class="chip" data-act="ins" data-k="${path}" data-t="「${esc(c)}」">${esc(c)}</button>`).join('')}</div>`:'';
-const extra={base:exl.length?`<p class="lab" style="margin-top:8px">插入一段高職學習</p><div class="chips">${exl.map(e=>`<button class="chip${HSC.includes(e.cat)?' on':''}" data-act="insExp" data-e="${e.id}">${esc(e.title||'（未命名）')}</button>`).join('')}</div>`:'<p class="hint">先到第 3 站寫高職課程和經歷。</p>',
-align:(p.bridge.length?`<p class="lab" style="margin-top:8px">插入一門銜接課（依你在銜接表填的內容造句）</p><div class="chips">${p.bridge.map((r,i)=>`<button class="chip on" data-act="insBr" data-i="${i}">${r.type}｜${esc(r.c)}</button>`).join('')}</div>`:'<p class="hint">先到第 4 站做課程銜接表，這裡就能一鍵造句。</p>')+cchips(k+'.m.align'),
-how:(md.length?`<p class="lab" style="margin-top:8px">插入學程或模組</p><div class="chips">${md.map(m=>`<button class="chip" data-act="ins" data-k="${k}.m.how" data-t="${esc(m.n)}">${esc(m.n)}</button>`).join('')}</div>`:'')+cchips(k+'.m.how'),future:''};
-const own={base:'',align:'',how:p.focus?`<button class="tool" data-act="ins" data-k="${k}.m.how" data-t="${esc(p.focus)}">帶入我的修課主軸</button>`:'',future:p.end.goal?`<button class="tool" data-act="insEnd">帶入我的終點</button>`:''};
-return `<h2>申請動機：高職所學 × 系上課程 × 修課規劃</h2><p class="lead">四段一條線：我學過什麼 → 接上系上哪些課 → 我想怎麼修 → 修完往哪裡去。用下方按鈕插入句型、銜接課或經歷，再改成你自己的話；大括號｛ ｝裡的字都要換掉。</p>
-${MS.map(([t,b,title,hint,a,z],j)=>`<section class="ms"><h3>${title}</h3><p class="hint">${hint}</p>
-<input class="sub" data-k="${k}.m.${t}" value="${esc(p.m[t])}" placeholder="小標題（${esc(ex().sub[j])}）" aria-label="${title}的小標題">
-<textarea data-k="${k}.m.${b}" rows="${b==='align'?8:5}" aria-label="${title}內文">${esc(p.m[b])}</textarea><div class="cnt" data-count="${k}.m.${b}" data-min="${a}" data-max="${z}"></div>
-${extra[b]}<div class="row">${(TPL[b]||[]).map((s,j)=>`<button class="tool" data-act="ins" data-k="${k}.m.${b}" data-t="${esc(s.replace('{科}',S.ke||'高職'))}">插入句型${TPL[b].length>1?' '+(j+1):''}</button>`).join('')}${own[b]}<button class="tool ai-only" data-act="fu" data-src="m" data-b="${b}" data-n="${title}">請 Claude 追問我</button></div><div class="fu" id="fu-m-${b}" aria-live="polite"></div></section>`).join('')}
-<p class="total" id="mtotal"></p>${!p.end.goal?`<p class="hint">第四段需要你的終點。還沒想好，可以先做第 6 站再回來。</p>`:''}${navb()}`}
-
-/* ---------- 6 終點與能力 ---------- */
-function s5(){const p=P(),k=pp(),e=p.end,g=e.path==='碩士',X=ex(),xe=X.end[g?'grad':'job'];const used=p.abil.map(a=>a.name.trim());
-const src=e.path==='就業'?'到人力銀行搜尋目標職務，看職缺寫的工作內容、要求的工具與證照；也可以查勞動部 iCAP 的職能基準。':e.path==='碩士'?'看目標研究所的招生簡章（甄試要繳什麼、考什麼）、教授與實驗室的研究主題、學長姐的甄試經驗。':'兩邊都查：職缺要求，加上目標研究所的招生簡章。';
-return `<h2>讀書計畫從終點倒推</h2><p class="lead">先決定畢業後要去哪裡——就業，還是讀碩士。再列出到那裡需要哪些能力。下一站的四年計畫，就是把這些能力一項一項排進每一年練起來。</p>
-<div class="q"><span class="lab">畢業後的方向</span><div class="seg" role="group" aria-label="畢業後的方向">${PATHS.map(t=>`<button class="sg${e.path===t?' on':''}" data-act="path" data-t="${t}" aria-pressed="${e.path===t}">${t}</button>`).join('')}</div></div>
-<div class="g2">${fld(k+'.end.goal',{label:g?'目標研究所或研究方向':'目標職務',ph:xe[0]})}${fld(k+'.end.field',{label:g?'研究領域':'產業',ph:xe[1]})}</div>
-${fld(k+'.end.src',{label:'我從哪裡查到需要的能力',rows:2,hint:src,ph:xe[2]})}
-<div class="q"><span class="lab">到達終點需要的能力（4～6 項）</span><p class="hint">每項寫：為什麼這個工作或研究所需要它，以及你會用什麼證明自己已經有了它。常見能力（點一下加入）：</p>
-<div class="chips">${[...new Set([...X.abp,...AB[e.path]])].map(t=>`<button class="chip${used.includes(t)?' on':''}" data-act="addAb" data-t="${t}"${used.includes(t)?' disabled':''}>${t}</button>`).join('')}<button class="chip add" data-act="addAb">＋ 自己寫一項</button></div></div>
-${p.abil.length?p.abil.map((a,i)=>{const b=`${k}.abil.${i}`;return `<div class="ab"><div><label for="an-${a.id}">能力</label><input class="nm" id="an-${a.id}" data-k="${b}.name" value="${esc(a.name)}" placeholder="${esc(X.ab.n)}"></div><button class="x" style="align-self:end" data-act="delAb" data-i="${i}" aria-label="刪除這項能力">✕</button>
-<div class="full"><label for="aw-${a.id}">為什麼需要</label><input id="aw-${a.id}" data-k="${b}.why" value="${esc(a.why)}" placeholder="${esc(X.ab.w[g?1:0])}"></div>
-<div class="full"><label for="ac-${a.id}">怎麼證明我有了</label><input id="ac-${a.id}" data-k="${b}.check" value="${esc(a.check)}" placeholder="${esc(X.ab.c)}"></div></div>`}).join(''):`<p class="empty">還沒有能力。點上方的常見能力，或自己寫一項。</p>`}
-${navb()}`}
-
-/* ---------- 7 四年讀書計畫 ---------- */
-function dest(){const p=P(),cv=covered().map(a=>a.id);return `<div>終點｜${esc(p.end.path)}</div><b>${esc(p.end.goal||'（還沒設定終點）')}</b><div class="tgs">${abilF().map(a=>`<span class="${cv.includes(a.id)?'':'no'}">${esc(a.name)}</span>`).join('')}</div>`}
-function unc(){const cv=covered().map(a=>a.id);const n=abilF().filter(a=>!cv.includes(a.id));return n.length?`還沒排進任何一年的能力：<b>${n.map(a=>esc(a.name)).join('、')}</b>`:''}
-function pmap(){const p=P(),A=abilF();return PH.map(([k,n,sub])=>{const x=p.plan[k];const an=x.ab.map(id=>A.find(a=>a.id===id)).filter(Boolean).map(a=>a.name);const f=an.length||x.cs.length||x.proof.trim();
-return `<div class="ps${f?' f':''}"><div class="d"></div><b>${n}</b><div class="gl">${sub}${x.cs.length?`｜${x.cs.length} 門課`:''}</div>${an.slice(0,4).map(t=>`<span class="tg">${esc(short(t,12))}</span>`).join('')}${an.length>4?`<span class="tg">＋${an.length-4} 項</span>`:''}</div>`}).join('')+`<div class="ps end"><div class="d"></div><b>終點</b><div class="gl">${esc(short(p.end.goal||'未設定',16))}</div></div>`}
-function s6(){const p=P(),k=pp(),A=abilF();
-if(!A.length)return `<h2>四年讀書計畫</h2><p class="empty">這一站要用上一站列出的能力來排計畫。<br><button class="btn" style="margin-top:12px" data-act="go" data-i="5">回第 6 站設定終點與能力</button></p>${navb()}`;
-return `<h2>四年讀書計畫：把能力排進每一年</h2><p class="lead">每一站寫：這一年要養成哪幾項能力、靠哪些系上課程、再加上什麼做法（證照、競賽、實習、專題、自學），以及做到就能打勾的成果。每項能力至少要出現在一站。</p>
-<div class="dest" id="dest">${dest()}</div><div class="pmap" id="pmap">${pmap()}</div><div class="unc" id="unc">${unc()}</div>
-${PH.map(([ph,n,sub])=>{const x=p.plan[ph],b=`${k}.plan.${ph}`,hp=(grad()&&PHG[ph])||ex().ph[ph];
-const ab=`<div class="q"><span class="lab">這一站培養的能力</span><div class="chips">${A.map(a=>`<button class="chip${x.ab.includes(a.id)?' on':''}" data-act="pab" data-ph="${ph}" data-a="${a.id}" aria-pressed="${x.ab.includes(a.id)}">${esc(a.name)}</button>`).join('')}</div></div>`;
-let cs='';if(ph!=='pre'){const own=courses(ph),oth=allCourses().filter(c=>!own.includes(c));const chip=c=>`<button class="chip${x.cs.includes(c)?' on':''}" data-act="pick" data-ph="${ph}" data-c="${esc(c)}" aria-pressed="${x.cs.includes(c)}">${esc(c)}</button>`;
-cs=`<div class="q"><span class="lab">靠哪些系上課程</span>${own.length?`<div class="chips">${own.map(chip).join('')}</div>`:`<p class="hint">第 2 站的「${n}」還沒有課程。</p>`}${oth.length?`<details><summary class="hint" style="cursor:pointer;margin:0">其他年級的課也可以選</summary><div class="chips">${oth.map(chip).join('')}</div></details>`:''}</div>`}
-const tip=grad()&&ph==='y3'?'<p class="hint">要讀碩士：大三就要有專題研究經驗、穩定的成績，並查好目標研究所的甄試規定。</p>':grad()&&ph==='y4'?'<p class="hint">碩士班甄試多在大四上學期報名，專題成果要在那之前整理好。</p>':ph==='pre'?'<p class="hint">對應課程銜接表裡的「全新」與「補強」課，先預習。</p>':'';
-return `<div class="ph"><h3>${n}<span>${sub}</span></h3>${tip}${ab}${cs}${fld(b+'.how',{label:ph==='pre'?'怎麼補（自學、預習、證照）':'其他做法（證照、競賽、實習、專題、自學）',rows:2,ph:hp[0]})}${fld(b+'.proof',{label:'可檢核成果（做到就能打勾）',ph:hp[1],live:1})}</div>`}).join('')}
-${navb()}`}
-
-/* ---------- 8 產出 ---------- */
-function s7(){const p=P();const c=checks();const ms=composeMotive(),pl=composePlan();
-return `<h2>產出、健檢、送出前檢查</h2><p class="lead">下面是用你填的內容自動組合的稿子。想改內容，回到前面的站修改，這裡會跟著更新。</p>
-<ul class="checks">${c.map(([b,t,d])=>`<li class="${b?'ok':''}"><i>${b?'✓':'✕'}</i><span>${t}${d?`<small>${esc(d)}</small>`:''}</span></li>`).join('')}</ul>
-<div class="oh"><h3>申請動機｜${len(p.m.base+p.m.align+p.m.how+p.m.future)} 字</h3><div class="row"><button class="btn ghost" data-act="copy" data-w="m">複製</button><button class="btn ghost dl-only" data-act="dl" data-w="m">下載 .txt</button></div></div><div class="out">${esc(ms)}</div>
-<div class="oh"><h3>讀書計畫</h3><div class="row"><button class="btn ghost" data-act="copy" data-w="p">複製</button><button class="btn ghost dl-only" data-act="dl" data-w="p">下載 .txt</button></div></div><div class="out">${esc(pl)}</div>
-<section class="ai-only" style="margin-top:36px"><div class="oh"><h3>請 Claude 寫成正式稿或健檢</h3></div><p class="hint">Claude 只會使用你提供的事實，不足的地方會標【待補】讓你自己補。會使用你自己 Claude 帳號的用量，第一次會先詢問你是否允許。</p>
-<div class="row"><button class="btn" data-act="ai" data-w="draft">寫成正式稿</button><button class="btn ghost" data-act="ai" data-w="review">審查委員健檢</button><button class="btn warn" data-act="stop" id="stopb" hidden>停止</button></div>
-<div class="oh"><h3 id="aih" style="font-size:17px">${p.aiKind==='review'?'健檢結果':p.aiKind==='draft'?'Claude 正式稿':''}</h3><div class="row" id="aicp"${p.ai?'':' hidden'}><button class="btn ghost" data-act="copy" data-w="ai">複製</button><button class="btn ghost dl-only" data-act="dl" data-w="ai">下載 .txt</button></div></div><div class="out" id="aiout">${esc(p.ai||'結果會出現在這裡。')}</div></section>
-<div class="box" style="margin-top:36px"><h3>沒有 Claude 按鈕？複製提示詞</h3><p class="hint">提示詞已經包含你填的所有資料和寫作規則，貼到 Claude 或你常用的 AI 對話框就能用。</p><div class="row"><button class="btn ghost" data-act="copy" data-w="pd">複製「寫正式稿」提示詞</button><button class="btn ghost" data-act="copy" data-w="pr">複製「健檢」提示詞</button></div></div>
-<div class="box"><h3>存檔與換電腦</h3><p class="hint">每堂課結束，按頁首的「下載進度檔」；下次在任何電腦按「上傳進度檔」就能接著寫。下載功能不能用時，才改用下面的進度碼：複製後自己保存，換電腦時貼上匯入。</p><div class="row"><button class="btn ghost" data-act="copy" data-w="json">複製進度碼</button></div><textarea id="imp" rows="2" placeholder="把進度碼貼在這裡" style="margin-top:12px" aria-label="進度碼"></textarea><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="imp">匯入進度碼</button><button class="btn warn" data-act="reset">清除全部資料</button></div></div>
-${navb()}`}
-
-/* ---------- compose & checks ---------- */
-function composeMotive(){const p=P(),m=p.m;const sec=[[m.t1,'高職三年的學習基礎',m.base],[m.t2,`對準${p.dept||'系上'}的課程規劃`,m.align],[m.t3,'我的修課規劃',m.how],[m.t4,'這樣修，通往哪裡',m.future]];
-return '申請動機\n\n'+sec.map(([t,d,b])=>`■ ${(t.trim()||d).replace(/^■\s*/,'')}\n${b.trim()||'【待補】'}`).join('\n\n')}
-function composePlan(){const p=P(),e=p.end,A=abilF();
-let s='讀書計畫\n\n■ 我的終點\n'+(e.goal.trim()?`${e.path==='就業'?'就業':e.path==='碩士'?'升學':'先就業、再讀碩士'}：${e.goal.trim()}${e.field.trim()?`（${e.field.trim()}）`:''}`:'【待補】');
-s+='\n\n■ 要到達終點，我需要的能力\n'+(A.length?A.map((a,j)=>`${j+1}. ${a.name.trim()}${a.why.trim()?'：'+a.why.trim():''}${a.check.trim()?`（檢核：${a.check.trim()}）`:''}`).join('\n'):'【待補】');
-s+='\n\n■ 四年發展計畫';
-PH.forEach(([k,n,sub])=>{const x=p.plan[k],L=[];const an=x.ab.map(id=>A.find(a=>a.id===id)).filter(Boolean).map(a=>a.name.trim());
-if(an.length)L.push('培養能力：'+an.join('、'));if(x.cs.length)L.push('修習課程：'+x.cs.map(c=>`「${c}」`).join('、'));if(x.how.trim())L.push((k==='pre'?'補強方式：':'做法：')+x.how.trim());if(x.proof.trim())L.push('檢核成果：'+x.proof.trim());
-s+=`\n【${n}｜${sub}】\n`+(L.length?L.map(l=>'・'+l).join('\n'):'・【待補】')});return s}
-function checks(){const p=P(),ms=composeMotive(),pl=composePlan(),ac=allCourses(),br=p.bridge,A=abilF();
-const cited=ac.filter(c=>ms.includes('「'+c+'」')).length;const good=S.exps.filter(e=>e.did.trim()&&e.result.trim()).length;const hs=S.exps.filter(e=>HSC.includes(e.cat)&&e.did.trim()).length;
-const ext=br.filter(r=>r.type==='延伸').length,brOk=br.filter(r=>r.type==='全新'||r.from.length).length;const chk=A.filter(a=>a.check.trim()).length;const cv=covered().length;
-const phOk=PH.filter(([k])=>p.plan[k].proof.trim()).length;const mL=len(p.m.base+p.m.align+p.m.how+p.m.future);const cl=CLICHE.filter(w=>(ms+pl).includes(w));
-return [[!!(p.school.trim()&&p.dept.trim()),'已選定校系',p.school+p.dept],[!!p.qual.trim(),'已抄下自己符合的資格條件',''],[['y1','y2','y3','y4'].every(y=>courses(y).length),'四個年級都有課程資料',`共 ${ac.length} 門`],
-[hs>=3,'至少 3 門高職課程、選修或專題寫了具體做法',`目前 ${hs} 門`],[good>=4,'至少 4 段經歷有行動與成果',`目前 ${good} 段`],
-[br.length>=5&&ext>=2,'銜接表至少 5 門系上課程，其中 2 門以上是「延伸」',`${br.length} 門，延伸 ${ext}`],[br.length>0&&brOk===br.length,'每門延伸、補強課都標了高職基礎',`${brOk}/${br.length}`],[!!p.focus.trim(),'寫好修課主軸',''],
-[cited>=3,'申請動機用「」點名至少 3 門系上課程',`目前 ${cited} 門`],[mL>=600&&mL<=1100,'申請動機 600～1,100 字',`目前 ${mL} 字`],
-[!!p.end.goal.trim(),'讀書計畫有明確終點（職務或碩士方向）',p.end.goal],[A.length>=4&&chk===A.length,'至少 4 項需要的能力，每項都有證明方式',`${A.length} 項，有證明方式 ${chk}`],[A.length>0&&cv===A.length,'每項能力都排進了四年計畫',`${cv}/${A.length}`],[phOk>=5,'每個階段都有可檢核成果',`${phOk}/5 站`],
-[!cl.length,'沒有空泛詞',cl.length?'出現：'+cl.join('、'):''],[!/【待補】/.test(ms+pl),'沒有【待補】',''],[!/[{｛][^}｝]*[}｝]/.test(ms+pl),'句型裡的｛ ｝都換成自己的話了','']]}
-
-/* ---------- AI prompts ---------- */
-function brief(){const p=P(),L=[],A=abilF();
-L.push(`【目標校系】${p.school}${p.dept}（${p.route}）`,`【學生】國立草屯商工 ${S.ke||'（未填科別）'} 高三`);
-if(p.qual.trim())L.push(`【符合的資格條件】${p.qual}`);if(p.score.trim())L.push(`【指定項目與配分】${p.score}`);if(p.docs.trim())L.push(`【備審要求】${p.docs}`);
-L.push('【系上課程地圖】\n'+['y1','y2','y3','y4'].map((y,j)=>`大${'一二三四'[j]}：${courses(y).join('、')||'（未填）'}`).join('\n'));
-if(p.mods.trim())L.push('【學程／課程模組】\n'+p.mods.trim());if(p.feat.trim())L.push(`【實習、產學與資源】${p.feat}`);if(p.career.trim())L.push(`【畢業出路】${p.career}`);
-if(p.goals.trim())L.push(`【系上教育目標】${p.goals}`);const cs=compsF();if(cs.length)L.push('【系上核心能力】'+cs.map(x=>x.c).join('、'));
-if(S.exps.length)L.push('【學生的高職學習與經歷】\n'+S.exps.map(e=>`・［${e.cat}］${e.title||'（未命名）'}${e.when?`（${e.when}）`:''}｜行動：${e.did||'—'}｜成果：${e.result||'—'}｜練成：${e.learned||'—'}`).join('\n'));
-if(p.bridge.length)L.push('【課程銜接表】\n'+p.bridge.map(r=>`・「${r.c}」${yl(r.c)?`（${yl(r.c)}）`:''}｜${r.type}｜高職基礎：${r.from.map(expBy).filter(Boolean).map(e=>`「${e.title}」`).join('')||'無'}｜想怎麼修：${r.when||'—'}｜說明：${r.note||'—'}`).join('\n'));
-if(p.focus.trim())L.push(`【修課主軸】${p.focus}`);
-const m=p.m,mt=[['高職學習基礎',m.base],['對準系上課程',m.align],['修課規劃',m.how],['未來方向',m.future]].filter(x=>x[1].trim());if(mt.length)L.push('【學生自己寫的申請動機素材】\n'+mt.map(([a,b])=>`〈${a}〉${b}`).join('\n'));
-L.push(`【讀書計畫的終點】${p.end.path}：${p.end.goal||'（未填）'}${p.end.field?`（${p.end.field}）`:''}${p.end.src?`\n能力資料來源：${p.end.src}`:''}`);
-if(A.length)L.push('【到達終點需要的能力】\n'+A.map((a,j)=>`${j+1}. ${a.name}｜為什麼需要：${a.why||'—'}｜怎麼證明：${a.check||'—'}`).join('\n'));
-const pl=PH.map(([k,n])=>{const x=p.plan[k];const an=x.ab.map(id=>A.find(a=>a.id===id)).filter(Boolean).map(a=>a.name);const a=[an.length&&`培養：${an.join('、')}`,x.cs.length&&`課程：${x.cs.map(c=>`「${c}」`).join('')}`,x.how.trim()&&`做法：${x.how}`,x.proof.trim()&&`檢核：${x.proof}`].filter(Boolean);return a.length?`〈${n}〉${a.join('｜')}`:''}).filter(Boolean);
-if(pl.length)L.push('【學生自己排的四年計畫】\n'+pl.join('\n'));return L.join('\n\n')}
-const R_DRAFT=`你是台灣技職體系的資深升學輔導老師，也擔任過國立科技大學「四技二專特殊選才」的書面審查委員。請用下方【資料】，替這位高三學生寫出可直接放進備審資料的「申請動機」與「讀書計畫」，水準要達到國立科技大學審查委員眼中的前段班。
-
-兩份文件的定義（務必遵守）：
-・申請動機＝以學生高職三年的學習，對準申請校系的課程規劃與開設課程，說明他想怎麼修課，作為未來發展的基礎。重心是「高職所學 × 系上課程 × 修課規劃」，不是自傳、不是歌頌學校。
-・讀書計畫＝以畢業後就業或攻讀碩士所需具備的能力為依據，排出四年的發展計畫。重心是「終點 → 需要的能力 → 每一年怎麼養成與檢核」。
-
-寫作規則：
-1. 只能使用【資料】中的事實（課程、經歷、分數、名次、證照、數字、系上課程與學程）。不可捏造獎項、數字、課程、學程、教授、實驗室或公司。資料不足處用【待補：需要補充的內容】標出。
-2. 引用系上課程時，課名必須逐字取自【系上課程地圖】或【學程／課程模組】，並用「」標示。
-3. 申請動機約 700～1000 字，分四段，每段前加一個具體的小標題（以■開頭，8～16 字）：
-（一）高職三年的學習基礎：歸納 2～3 項能力，每項附高職課程、專題、證照或競賽的證據（含數字）。
-（二）對準系上的課程規劃：依【課程銜接表】說明高職所學接上系上哪些課（延伸）、哪些不足要靠哪些課補強、哪些是全新挑戰；至少點名 3 門系上課程。
-（三）我想怎麼修課：依【修課主軸】與【學程／課程模組】，說明必修如何打底、專業選修與學程怎麼選、專題與實習怎麼安排，以及這樣修的理由。
-（四）這樣修，通往哪裡：一兩句連到讀書計畫的終點。
-4. 讀書計畫約 700～1000 字，依序寫：
-・我的終點：就業職務或碩士方向，及所屬產業或研究領域。
-・需要的能力：4～6 項，每項說明為什麼終點需要它、如何證明已具備。
-・四年發展計畫：分「入學前／大一／大二／大三／大四」，每階段寫培養哪些能力、透過哪些系上課程、證照、競賽、實習或專題，以及可檢核成果。每一項能力都要在某個階段被養成。若終點是碩士，要安排專題研究、研究方法、成績與甄試準備的時間點。
-5. 語氣：第一人稱、誠懇、專業、精簡；多用動詞與數字，少用形容詞。
-6. 禁止出現：從小就、一直以來、離家近、交通便利、頂尖學府、充滿熱忱、學以致用、多元發展、培養多方面興趣、提升綜合能力、資源豐富。
-7. 只輸出正文，使用繁體中文。格式：第一行「申請動機」，接著正文；空一行後「讀書計畫」，接著正文。不要加任何前言、說明或結語。`;
-const R_REVIEW=`你是國立科技大學「四技二專特殊選才」的書面審查委員。下面是一位高職高三學生的【資料】與他目前的【申請動機】【讀書計畫】。請只根據這些內容評論，不要捏造。
-
-評審標準：申請動機應以高職三年的學習對準本系的課程規劃與開設課程，說明想怎麼修課；讀書計畫應以畢業後就業或攻讀碩士所需的能力為依據，排出四年發展計畫。
-
-請依序輸出：
-一、六個面向各給 1～5 分，每項用 1～2 句說明理由，並指出原文哪一句該怎麼改：
-1. 高職所學與本系課程的對應　2. 修課規劃是否具體、合理　3. 證據具體度（行動、成果、數字）　4. 讀書計畫「終點→能力→四年」的推導是否成立　5. 四年計畫的可檢核性　6. 文字精煉度
-二、最該先改的 3 件事（依重要性排序，每件一句具體指令）。
-三、面試時委員最可能追問的 3 個問題。
-使用繁體中文，直接、具體、不客套。`;
-const promptDraft=()=>R_DRAFT+'\n\n【資料】\n'+brief();
-const promptReview=()=>R_REVIEW+'\n\n【資料】\n'+brief()+'\n\n【申請動機】\n'+composeMotive()+'\n\n【讀書計畫】\n'+composePlan();
-const promptFu=(sec,txt)=>`你是高職升學輔導老師，正在一對一指導學生寫國立科技大學特殊選才的備審資料。學生申請：${deptName()}。申請動機的重點是「高職三年所學如何對準系上的課程、想怎麼修課」。${P().focus?`他的修課主軸：${P().focus}。`:''}他正在寫「${sec}」，目前內容如下：\n\n${txt||'（還沒寫）'}\n\n請提出 3 個追問，逼他寫出更具體的行動、數字，或這段學習和系上哪門課的關係。每個問題一行，以「•」開頭，每題不超過 45 字。不要給答案、不要稱讚、不要其他文字。使用繁體中文。`;
-const promptOrg=raw=>`下面是學生從大學系所網站複製、或從科目表 PDF 讀出的文字（可能包含課程地圖、必選修科目表、學程介紹、教育目標、核心能力、特色）。請整理成 JSON，格式：{"y1":["大一課名"],"y2":[],"y3":[],"y4":[],"mods":["學程或模組名稱：課名、課名"],"feat":"實習、產學合作、實驗室、證照輔導、國際交流等，一段文字","career":"畢業出路，一段文字","goals":"教育目標，一段文字","comps":["核心能力"]}。規則：課名與學程名逐字保留原文，不可自行新增；看不出年級的課放進最可能的年級；資料裡沒有的欄位給空字串或空陣列。只輸出 JSON。\n\n資料：\n${raw.slice(0,30000)}`;
-
-/* ---------- capabilities ---------- */
-let sample=null,dls=null,ctl=null;
-const cl=window.claude;
-if(!cl)document.body.classList.add('dl');
-if(cl&&cl.use){cl.use('sample').then(f=>{if(f){sample=f;document.body.classList.add('ai')}}).catch(()=>{});cl.use('downloads').then(f=>{if(f){dls=f;document.body.classList.add('dl')}}).catch(()=>{})}
-function aiErr(e){const c=e&&e.code;if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){document.body.classList.remove('ai');return '這個頁面目前無法使用 Claude。請改用「複製提示詞」，貼到 AI 對話框。'}
-return ({rate_limited:'用得太頻繁或已達用量上限，請稍後再試。',session_expired:'請重新登入 Claude 後再試。',refused:'這段內容 Claude 無法處理，請調整後再試。',cancelled:'已停止。',prompt_too_large:'內容太長，請精簡後再試。',invalid_json:'整理失敗，請再按一次，或貼少一點文字。'})[c]||'連線中斷，請再按一次。'}
-async function ask(prompt,el,tier,fin){if(!sample)return;if(ctl)ctl.abort();ctl=new AbortController();const my=ctl;el.textContent='Claude 思考中⋯（第一次使用會先詢問你是否允許）';const sb=$('#stopb');if(sb)sb.hidden=false;
-try{const r=await sample(prompt,{signal:my.signal,modelTier:tier,onText:({text})=>{el.textContent=text}});el.textContent=r.text+(r.truncated?'\n\n（內容被截斷，請分段再試）':'');fin&&fin(r.text)}
-catch(e){el.textContent=(e&&e.text?e.text+'\n\n':'')+aiErr(e)}finally{if(ctl===my){ctl=null;if(sb)sb.hidden=true}}}
-
-/* ---------- side panel ---------- */
-const roc=([y,m,d])=>`${y-1911}/${m}/${d}`;
-function daysTo([y,m,d]){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-t)/864e5)}
-function tl(){return `<h3>116 學年度時程</h3><p class="note">四技二專特殊選才聯合招生；日期以聯合甄選委員會公告為準。</p><ul class="tl">${TL.map(([a,b,t])=>{const s=daysTo(a),e=daysTo(b||a);const tag=e<0?'':s<=0?'<em>進行中</em>':`<em>還有 ${s} 天</em>`;return `<li class="${e<0?'past':''}"><time>${roc(a)}${b?'–'+b[1]+'/'+b[2]:''}</time><span>${t} ${tag}</span></li>`}).join('')}</ul><p><a href="https://www.jctv.ntut.edu.tw/enter42/s42/" target="_blank" rel="noopener">簡章與各校甄審辦法（技專校院招生委員會聯合會）</a></p>`}
-const CASES=`<details class="case"><summary>範例 A｜會計事務科 → 資訊管理系</summary><p><b>做對的：</b>申請動機直接點名系上 4 門課；會計資訊證照連到「財務系統與資料庫」。</p><p><b>沒做到的：</b>沒說清楚高職哪門課接上系上哪門課，也沒說要怎麼修（哪個學程、先後順序）；讀書計畫只列課名，沒從職涯需要的能力倒推。</p></details>
-<details class="case"><summary>範例 B｜商業經營科 → 國立科大金融系</summary><p><b>做對的：</b>終點很具體（財務分析師、CFA），這是讀書計畫正確的起點。</p><p><b>沒做到的：</b>沒有從終點拆出能力（財報分析、投資分析、英文）再排進各年級；申請動機完全沒對照系上課程，高職的「金融與證券投資實務」、財報競賽都沒接上任何一門課。</p></details>
-<details class="case"><summary>範例 C｜跨領域學士學程（一般大學）</summary><p><b>做對的：</b>「修課藍圖」把系上課程分成主軸模組，一眼看出四年怎麼修——這就是「想怎麼修課」的好示範。</p><p><b>注意：</b>這份偏個人散文；科大的申請動機要更聚焦在高職所學與課程的對應。</p></details>`;
-const SIDE=[
-()=>`<h3>委員在找什麼</h3><p><b>申請動機</b>：你的高職三年，能不能接上系上開的課？你知不知道要怎麼修？</p><p><b>讀書計畫</b>：你知不知道畢業後要去哪裡、需要哪些能力、四年怎麼練成？</p><p>常見配分是備審資料約一半、面試約一半，以該校系甄審辦法為準。</p>${tl()}`,
-()=>`<h3>去哪裡找</h3><ol><li>系網「課程資訊」：課程地圖、必選修科目表（多半是 PDF，可以直接拖進頁面上的框）</li><li>系網或教務處：學程、課程模組介紹</li><li>系網：校外實習、產學合作、實驗室</li><li>學校課程查詢系統：每門課的教學大綱</li></ol><h3>讀課程規劃的三個重點</h3><p><b>必修</b>是骨架：你的高職所學要先接上這裡。</p><p><b>學程與模組</b>是方向：「想怎麼修課」就是在這裡做選擇。</p><p><b>實習與專題</b>是整合：大三大四要用它證明你會做。</p>`,
-()=>`<h3>課程也是經歷</h3><p>申請動機最重要的素材，是你修過的課。挑和目標系有關的課，寫出你在那門課<b>做了什麼、做到什麼程度</b>。</p><h3>一段好經歷的三個零件</h3><p><b>行動</b>：你親手做了什麼，用動詞開頭。<br><b>成果</b>：分數、名次、作品、證照。<br><b>練成</b>：一個帶得走的能力，不是感想。</p><div class="pair"><p class="w"><b>弱</b>這門課讓我學到很多會計知識。</p><p class="s"><b>強</b>我在「會計軟體應用」完成一家公司整月帳務，從傳票到試算表，期末實作 92 分。</p></div><p class="note">句子為示意。</p>`,
-()=>`<h3>三種銜接</h3><div class="kind"><b>延伸</b><span>高職學過，系上帶你更深。證明你有基礎。</span></div><div class="kind"><b>補強</b><span>碰過但不夠。證明你知道自己缺什麼。</span></div><div class="kind"><b>全新</b><span>從零開始。證明你願意也知道怎麼準備。</span></div><p style="margin-top:10px">好的比例：延伸最多，補強、全新各有一些。全部都是「延伸」反而不可信。</p><h3>修課主軸公式</h3><p class="formula">以＿＿為主軸，<br>大一大二先修＿＿打底，<br>大三進入＿＿，<br>大四用＿＿整合。</p>`,
-()=>`<h3>強句和弱句（${ex().n}）</h3>${ex().pairs.map(([w,s])=>`<div class="pair"><p class="w"><b>弱</b>${w}</p><p class="s"><b>強</b>${s}</p></div>`).join('')}<p class="note">句子為示意，請換成你自己的事實。</p><h3>範例拆解</h3>${CASES}`,
-()=>`<h3>從終點倒推</h3><p>讀書計畫不是把四年課表抄一遍，而是：終點需要什麼能力 → 每項能力在哪一年、用什麼方法練成 → 怎麼證明。</p><h3>能力去哪裡查</h3><p><b>就業</b>：人力銀行的職缺（工作內容、擅長工具、證照要求）、勞動部 iCAP 職能基準。</p><p><b>讀碩士</b>：目標研究所的招生簡章（甄試項目、要繳的資料）、教授與實驗室的研究主題。</p><h3>能力要寫成能證明的樣子</h3><p>「溝通能力」太空；「能向客戶說明系統流程，實習主管評核達 B 以上」才能檢核。</p>`,
-()=>{const d=dom();const o=[...OUT.filter(x=>x[0]===d),...OUT.filter(x=>x[0]!==d)];return `<h3>可檢核成果參考</h3><p class="note">常見選項，名稱與報考資格以主辦單位公告為準。</p>${o.map(([k,t,v])=>`<p><b>${t}</b>${k===d?'（你的領域）':''}：${v}</p>`).join('')}`},
-()=>`<h3>送出前</h3><ul><li>每個志願都要有專屬版本：系名、課名、學程全部換掉。</li><li>【待補】與｛ ｝全部補完再送出。</li><li>請導師或科主任讀一次，並把修課規劃口頭講給他聽——面試會問「為什麼這樣修」。</li><li>備審合併成 1 個 PDF、10MB 內，確定送出後不能修改。</li></ul>${tl()}`];
-
 /* ---------- PDF 匯入：讀系上科目表，自動分年級 ---------- */
 const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
 let pdfReady=null,pdfMsg='';
@@ -686,90 +377,386 @@ const p=P();p.raw=text.slice(0,30000);const res=parseCourses(pages);const n=appl
 const c=['y1','y2','y3','y4'].map((y,j)=>`大${'一二三四'[j]} ${res.out[y].length}`).join('、');
 say(n?`已從 PDF 讀到課程：${c} 門，已放進下面的欄位。請逐格檢查，刪掉不是系上專業課的字（例如表格標題、類別名稱）。${sample?'想更準，可以按「請 Claude 整理」。':''}`:`PDF 有文字，但沒分辨出年級。可能是排版特殊：${sample?'請按「請 Claude 整理」，或':'請'}照下方欄位手動貼上。讀到的文字已放進整理框。`)}
 
-/* ---------- 進度檔 ---------- */
-let pendingLoad=null;
-async function loadFile(f){let o;try{o=JSON.parse(await f.text())}catch(e){toast('讀不懂這個檔案，請選「下載進度檔」存下的 .json');return}
-const d=o&&o.app==='ttvs-special-plan'?o.data:o;if(!d||typeof d!=='object'||!Array.isArray(d.ps)){toast('這不是本網頁的進度檔');return}
-const n=fix(d);n.savedHash=snapHashOf(n);n.savedAt=o.savedAt||n.savedAt||'';
-if(hasData()&&snapHash()!==n.savedHash){pendingLoad=n;const a=$('#loadask');a.innerHTML=`<span>這台電腦上已經有${S.name?'「'+esc(S.name)+'」的':''}資料。要改成載入${n.name?'「'+esc(n.name)+'」':''}${n.savedAt?' '+esc(n.savedAt)+' ':''}的進度檔嗎？畫面上的資料會被取代。</span><button class="btn" data-act="loadYes">載入進度檔</button><button class="btn ghost" data-act="loadNo">取消</button>`;a.hidden=false;a.scrollIntoView({block:'nearest'});return}
-S=n;saveNow();render(1);toast(`已載入${S.name?'「'+S.name+'」':''}的進度${S.savedAt?'（'+S.savedAt+'）':''}`)}
-function snapHashOf(x){const keep=S;S=x;const h=snapHash();S=keep;return h}
-document.addEventListener('change',e=>{if(e.target.id==='loadf'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)loadFile(f)}});
-/* ---------- render ---------- */
-const STEPF=[s0,s1,s2,s3,s4,s5,s6,s7];
-function render(top){renderHead();$('#main').innerHTML=STEPF[S.step]();$('#side').innerHTML=SIDE[S.step]();updateCounters();if(top){const r=$('#main').getBoundingClientRect();if(r.top<0)window.scrollTo({top:window.scrollY+r.top-12,behavior:'smooth'})}}
+const PATHS=['就業','碩士','先就業再讀碩士'];
+const BT=['延伸','補強','全新'];
+const BTH={'延伸':'高職學過，系上帶你往更深一層。','補強':'高職碰過但不夠，要靠這門課補齊。','全新':'高職沒有接觸，要從零開始。'};
+const AB={'就業':['專業核心技術','專業證照','實務經驗（實習）','作品集或專題成果','資料分析與工具運用','溝通與團隊協作','英文能力'],'碩士':['專業理論基礎','研究方法與統計','程式或分析工具','英文文獻閱讀','專題研究經驗','學業成績與排名','口頭報告與學術寫作']};
+AB['先就業再讀碩士']=[...new Set([...AB['就業'],...AB['碩士']])];
+const PH=[['pre','入學前','補足缺口'],['y1','大一','打穩基礎'],['y2','大二','建立核心'],['y3','大三','專業深化'],['y4','大四','整合衝刺']];
+const PHG={y3:['例：加入老師的實驗室做專題研究；修「研究方法」','例：專題研究完成初步成果、班排前 20%'],y4:['例：大四上報名碩士班甄試；專題整理成甄試作品','例：完成甄試備審與面試、專題參加競賽或發表']};
+const CLICHE=['從小','一直以來','離家近','交通便利','頂尖','充滿熱忱','學以致用','多元發展','綜合能力','多方面','資源豐富','完善的','努力學習','回饋社會'];
+const TL=[[[2026,12,14],[2026,12,18],'網路報名：一次選定最多 6 個校系（繳費到 12/17 24:00）'],[[2027,1,7],null,'資格審查結果查詢'],[[2027,1,11],[2027,1,15],'上傳備審：每校系 1 個 PDF、10MB 內，每天 21:00 關閉，確定送出後不能改'],[[2027,1,22],[2027,1,30],'各校指定項目甄審（面試、實作）'],[[2027,2,17],[2027,2,19],'公告甄審結果、登記就讀志願序'],[[2027,2,24],null,'統一分發放榜']];
+const MT=[['t1','base','高職三年的學習基礎',150,300],['t2','align','對準系上的課程規劃',200,400],['t3','how','我想怎麼修課',150,300],['t4','future','這樣修，通往哪裡',50,150]];
+const TPL={base:['高職三年，我在{科}練成三件事：{能力一}、{能力二}、{能力三}。'],align:['我在高職「{課名}」已經能{會做的事}；貴系{大幾}的「{課名}」能把它延伸到{更深的層次}。','我目前不足的是{缺口}，所以需要靠「{課名}」補強。'],how:['我打算以{學程或模組}為修課主軸：大一大二先修「{課名}」「{課名}」打底，大三進入{學程}，大四用{專題或實習}把所學整合。','這樣排的理由是：{理由}。'],future:['這樣修完四年，我希望{就業：成為某職務／升學：進入某研究所研究某領域}。要具備的能力與四年安排，詳見讀書計畫。']};
 
-/* ---------- actions ---------- */
-function arm(b,t){if(b.dataset.armed)return true;b.dataset.armed='1';const o=b.textContent;b.textContent=t;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},4000);return false}
-function insert(path,text){const ta=document.querySelector(`[data-k="${CSS.escape(path)}"]`);const cur=String(get(path)||'');let nv,pos;
-if(ta&&ta.dataset.touched&&cur){const a=ta.selectionStart,b=ta.selectionEnd;nv=cur.slice(0,a)+text+cur.slice(b);pos=a+text.length}else{nv=cur.trim()?cur.replace(/\s+$/,'')+(text.startsWith('「')?'':'\n')+text:text;pos=nv.length}
-set(path,nv);if(ta){ta.value=nv;ta.focus();ta.setSelectionRange(pos,pos);ta.dataset.touched='1'}updateCounters();saveSoon()}
-function togg(arr,v){const j=arr.indexOf(v);j<0?arr.push(v):arr.splice(j,1);return j<0}
-function mark(b,on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
-async function copyText(t){try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?'已複製':'無法自動複製，請手動選取')}}
-const fname=s=>(P().school+P().dept+'_'+s).replace(/[\\/:*?"<>|\s]+/g,'')+'.txt';
-const textOf=w=>({m:composeMotive,p:composePlan,ai:()=>P().ai,pd:promptDraft,pr:promptReview,json:()=>JSON.stringify(S)})[w]();
+/* ---------- 資料模型 ---------- */
+function uid(){return 'e'+Math.random().toString(36).slice(2,9)}
+const str=v=>typeof v==='string'?v:'';
+const newPlan=()=>Object.fromEntries(PH.map(([k])=>[k,{ab:[],cs:[],how:'',proof:''}]));
+const newP=()=>({school:'',dept:'',route:ROUTES[0],goals:'',comps:[],y1:'',y2:'',y3:'',y4:'',mods:'',feat:'',career:'',raw:'',bridge:[],focus:'',m:{t1:'',base:'',t2:'',align:'',t3:'',how:'',t4:'',future:''},end:{path:'就業',goal:'',field:'',src:''},abil:[],plan:newPlan(),planText:'',aiM:'',aiKindM:'',aiP:'',aiKindP:''});
+const fresh=()=>({v:3,name:'',ke:'',exps:[],cur:0,stepM:0,stepP:0,ps:[newP()],savedAt:'',savedHash:0});
+function fixP(p){p=p&&typeof p==='object'?p:{};const r=Object.assign(newP(),p);const om=p.m||{};r.m=Object.assign(newP().m,om);
+if('spark' in om||'proof' in om||'why' in om||'self' in om){r.m.base=r.m.base||[str(om.spark),str(om.proof)].filter(s=>s.trim()).join('\n');r.m.align=r.m.align||str(om.why);r.m.future=r.m.future||str(om.self);['spark','proof','why','self'].forEach(k=>delete r.m[k])}
+r.end=Object.assign(newP().end,p.end||{});if(!PATHS.includes(r.end.path))r.end.path='就業';
+const op=p.plan||{};r.plan=newPlan();PH.forEach(([k])=>{const x=op[k]||{};r.plan[k]={ab:Array.isArray(x.ab)?x.ab.map(String):[],cs:Array.isArray(x.cs)?x.cs.map(String):[],how:'how' in x?str(x.how):[x.goal,x.self,x.skill].map(str).filter(s=>s.trim()).join('；'),proof:str(x.proof)}});
+if(op.after&&str(op.after.goal)&&!r.end.goal)r.end.goal=op.after.goal;if(str(p.thesis)&&!r.focus)r.focus=p.thesis;
+if(p.ai&&!p.aiM&&!p.aiP){r.aiM=str(p.ai);r.aiKindM=str(p.aiKind)}
+r.comps=Array.isArray(r.comps)?r.comps.map(str):[];
+r.bridge=Array.isArray(r.bridge)?r.bridge.map(b=>Object.assign({c:'',type:'延伸',from:[],when:'',note:''},b)).filter(b=>b.c):[];r.bridge.forEach(b=>{if(!Array.isArray(b.from))b.from=[];if(!BT.includes(b.type))b.type='延伸'});
+r.abil=Array.isArray(r.abil)?r.abil.map(a=>Object.assign({id:uid(),name:'',why:'',check:''},a)):[];
+['links','star','thesis','gap','ai','aiKind','qual','score','docs'].forEach(k=>delete r[k]);return r}
+function fix(d){const o=Object.assign(fresh(),d&&typeof d==='object'?d:{});o.v=3;o.ps=Array.isArray(o.ps)&&o.ps.length?o.ps.map(fixP):[newP()];if(!Array.isArray(o.exps))o.exps=[];o.exps=o.exps.map(e=>Object.assign({id:uid(),cat:'專業課程',title:'',when:'',did:'',result:'',learned:''},e));o.cur=Math.min(Math.max(0,+o.cur||0),o.ps.length-1);o.stepM=Math.max(0,+o.stepM||0);o.stepP=Math.max(0,+o.stepP||0);delete o.step;return o}
+let S;try{S=fix(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){S=fresh()}
+let tSave;
+function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveSoon(){clearTimeout(tSave);tSave=setTimeout(()=>{saveNow();renderHead()},350)}
+/* 別的分頁（另一個工具）改了資料，就同步過來 */
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const st=S[STEPK];S=fix(JSON.parse(e.newValue));S[STEPK]=st;render()}catch(_){}}});
+
+/* ---------- 小工具 ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
+function set(p,v){const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v}
+const P=()=>S.ps[S.cur];
+const pp=()=>'ps.'+S.cur;
+const len=t=>String(t||'').replace(/\s/g,'').length;
+const cleanC=s=>{s=s.trim().replace(/^[「『"]+|[」』"]+$/g,'').trim();if(/^[(（]/.test(s)&&!/[)）]/.test(s.slice(1)))s=s.slice(1).trim();if(/[)）]$/.test(s)&&!/[(（]/.test(s.slice(0,-1)))s=s.slice(0,-1).trim();return s};
+const splitC=t=>[...new Set(String(t||'').split(/[\n,，、;；]+/).map(cleanC).filter(Boolean))];
+const courses=y=>splitC(P()[y]);
+const allCourses=()=>[...new Set(['y1','y2','y3','y4'].flatMap(courses))];
+const yl=c=>{const j=['y1','y2','y3','y4'].findIndex(y=>courses(y).includes(c));return j<0?'':'大'+'一二三四'[j]};
+const mods=()=>String(P().mods||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.split(/[：:]/);return {n:m[0].trim(),cs:splitC(m.slice(1).join('：'))}});
+const abilF=()=>P().abil.filter(a=>a.name.trim());
+const deptName=()=>(P().school+P().dept)||'這個系';
+const expBy=id=>S.exps.find(e=>e.id===id);
+const short=(s,n=9)=>s.length>n?s.slice(0,n)+'…':s;
+const grad=()=>P().end.path!=='就業';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000)}
+function fld(path,o={}){const id='f-'+path.replace(/\./g,'-');const v=get(path)??'';
+const lab=o.label?`<label for="${id}">${esc(o.label)}</label>`:'';const hint=o.hint?`<p class="hint">${o.hint}</p>`:'';
+const at=`${o.live?' data-live="1"':''}${o.dh?' data-dh="1"':''}${o.list?` list="${o.list}"`:''}`;
+const ctl=o.rows?`<textarea id="${id}" data-k="${path}" rows="${o.rows}" placeholder="${esc(o.ph||'')}"${at}>${esc(v)}</textarea>`:`<input id="${id}" data-k="${path}" value="${esc(v)}" placeholder="${esc(o.ph||'')}"${at}>`;
+const cnt=o.min?`<div class="cnt" data-count="${path}" data-min="${o.min}" data-max="${o.max}"></div>`:o.cm?`<div class="cnt" data-cm="${path}"></div>`:'';
+return `<div class="q">${lab}${hint}${ctl}${cnt}</div>`}
+function sel(path,opts,label){const id='f-'+path.replace(/\./g,'-');const v=get(path);return `<div class="q"><label for="${id}">${esc(label)}</label><select id="${id}" data-k="${path}" data-rr="1">${opts.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)||'（請選擇）'}</option>`).join('')}</select></div>`}
+function updateCounters(){document.querySelectorAll('[data-count]').forEach(el=>{const n=len(get(el.dataset.count));const a=+el.dataset.min,b=+el.dataset.max;el.textContent=`${n} 字｜建議 ${a}～${b}`;el.classList.toggle('off',n>0&&(n<a||n>b))});
+document.querySelectorAll('[data-cm]').forEach(el=>{el.textContent=`已辨識 ${splitC(get(el.dataset.cm)).length} 門課`});
+const t=$('#mtotal');if(t){const m=P().m;t.textContent=`申請動機合計 ${len(m.base+m.align+m.how+m.future)} 字（建議 600～1,100）`}}
+const seg=(act,opts,cur,extra='')=>`<div class="seg" role="group">${opts.map(t=>`<button class="sg${cur===t?' on':''}" data-act="${act}" data-t="${t}"${extra} aria-pressed="${cur===t}">${t}</button>`).join('')}</div>`;
+
+/* ---------- 題目 ---------- */
+const QM=[['who','校系'],['map','系上的課'],['hs','高職的課'],['more','其他證明'],['ext','接得上的課'],['gap','要補強的課'],['how','怎麼修'],['go','往哪去'],['draft','草稿']];
+const QP=[['who','校系'],['map','系上的課'],['end','終點'],['need','需要的能力'],['pre','入學前'],['y1','大一'],['y2','大二'],['y3','大三'],['y4','大四'],['draft','草稿']];
+const Q=MODE==='motive'?QM:QP;
+const STEPK=MODE==='motive'?'stepM':'stepP';
+const LAST=Q.length-1;
+const step=()=>Math.min(Math.max(0,S[STEPK]||0),LAST);
+const hsExps=()=>S.exps.map((e,i)=>({e,i})).filter(o=>HSC.includes(o.e.cat));
+const otherExps=()=>S.exps.map((e,i)=>({e,i})).filter(o=>!HSC.includes(o.e.cat));
+function done(id){const p=P();switch(id){
+case 'who':return !!(p.school.trim()&&p.dept.trim());
+case 'map':return ['y1','y2','y3','y4'].every(y=>courses(y).length);
+case 'hs':return hsExps().filter(o=>o.e.did.trim()).length>=2;
+case 'more':return otherExps().filter(o=>o.e.did.trim()).length>=1;
+case 'ext':return p.bridge.filter(r=>r.type==='延伸'&&r.from.length).length>=2;
+case 'gap':return p.bridge.some(r=>r.type!=='延伸');
+case 'how':return !!p.focus.trim();
+case 'go':case 'end':return !!p.end.goal.trim();
+case 'need':return abilF().length>=4;
+case 'draft':return MODE==='motive'?len(p.m.base+p.m.align+p.m.how+p.m.future)>=600:len(p.planText)>=600;
+default:return p.plan[id]&&p.plan[id].ab.length>0&&!!p.plan[id].proof.trim()}}
+
+/* ---------- 頁首 ---------- */
+const snapHash=()=>{const t=JSON.stringify({...S,stepM:0,stepP:0,cur:0,savedAt:'',savedHash:0});let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
+const hasData=()=>S.exps.length>0||S.ps.some(p=>p.school.trim()||p.dept.trim()||p.y1.trim()||p.bridge.length||p.abil.length);
+const dirty=()=>hasData()&&snapHash()!==S.savedHash;
+function saveStatus(){const e=$('#savest');if(!e)return;e.innerHTML=!hasData()?'寫的內容會自動存在這台電腦。換電腦前按「下載進度檔」。':S.savedAt&&!dirty()?`已存成進度檔（${esc(S.savedAt)}）`:S.savedAt?`上次存檔 ${esc(S.savedAt)}，<b>之後的修改還沒下載</b>`:'已自動存在這台電腦；<b>換電腦前記得下載進度檔</b>'}
+function renderHead(){saveStatus();
+$('#projs').innerHTML=S.ps.map((p,i)=>`<button class="pj${i===S.cur?' on':''}" data-act="proj" data-i="${i}">${esc((p.school.replace(/^國立/,'').replace('科技大學','科大')+' '+p.dept).trim()||'志願 '+(i+1))}</button>`).join('')+(S.ps.length<6?`<button class="pj" data-act="addProj">＋ 新增志願</button>`:'');
+const st=step();$('#route').innerHTML=Q.map(([id,lb],i)=>`<li class="${i===st?'cur':done(id)?'done':''}"><button class="st" data-act="go" data-i="${i}"${i===st?' aria-current="step"':''}><span class="dot">${done(id)&&i!==st?'✓':i+1}</span><span class="lb">${lb}</span></button></li>`).join('');
+const c=$('#route li.cur'),nv=$('#route').parentNode;if(c&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft+=c.getBoundingClientRect().left-nv.getBoundingClientRect().left-nv.clientWidth/2+c.offsetWidth/2}
+function qhead(title,why){const i=step();return `<p class="qn">第 ${i+1} 題／共 ${Q.length} 題</p><h2>${title}</h2><p class="lead">${why}</p>`}
+function navb(){const i=step();return `<div class="navb">${i>0?`<button class="btn ghost" data-act="go" data-i="${i-1}">← 上一題</button>`:'<span></span>'}${i<LAST?`<button class="btn" data-act="next">${i===LAST-1?'看草稿':'下一題'} →</button>`:''}</div>`}
+
+/* ---------- 共用題 ---------- */
+const deptOpts=()=>(S116[P().school.trim()]||(KE[S.ke]||KE['其他']).d).map(s=>`<option value="${esc(s)}">`).join('');
+function refreshDeptHelp(){const d=$('#dhelp');if(d)d.innerHTML=deptHelp();const l=$('#dl-dept');if(l)l.innerHTML=deptOpts()}
+function deptHelp(){const p=P(),sc=p.school.trim(),L=S116[sc],d=p.dept.trim(),ke=KE[S.ke]||KE['其他'];
+if(L)return `<div class="q"><span class="lab">${esc(sc)}在 116 技職特才組有招生的系（點一下帶入）</span><div class="chips">${L.map(x=>`<button class="chip${d===x?' on':''}" data-act="pickDept" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="hint">依 116 學年度四技二專特殊選才簡章附錄一整理。標「資安人才」「願景計畫」的名額另有資格限制，以簡章為準。</p>${d&&!L.includes(d)?`<p class="hint warn">「${esc(d)}」不在這所學校的 116 技職特才組名單上，請核對系名或簡章。</p>`:''}</div>`;
+return `${sc&&/^國立/.test(sc)?`<p class="hint warn">「${esc(sc)}」不在 116 技職特才組的國立學校名單上（或名稱打法不同），請從清單選校名，或核對簡章。</p>`:''}${ke.d.length?`<p class="hint">${esc(S.ke)}常見的方向：${ke.d.map(esc).join('、')}（系名依各校而異）</p>`:''}`}
+function qWho(){const k=pp(),ke=KE[S.ke]||KE['其他'],p=P();
+const other=!GH?'':MODE==='plan'?`<p class="hint">還沒寫申請動機？可以先到 <a href="../2/">申請動機問答</a>，校系和課程會自動帶過來。</p>`:'';
+return qhead(MODE==='motive'?'你是誰？要申請哪個系？':'你要申請哪個系？',(MODE==='plan'&&p.school&&p.dept?'已帶入你先前填的校系，可以直接按下一題。':'每一份都只寫給一個系，因為你要對準的是「這個系」。要報好幾個志願，就按上方「＋ 新增志願」各做一份。'))+other+
+`${fld('name',{label:'姓名（只用來命名進度檔，不會寫進稿子）',ph:'例：王小明'})}<div class="g2">${sel('ke',['',...Object.keys(KE)],'我就讀的科別')}<div></div>
+${fld(k+'.school',{label:'目標學校',ph:'例：國立虎尾科技大學',list:'dl-sch',dh:1})}${fld(k+'.dept',{label:'目標系（組）',ph:ke.d[0]?'例：'+ke.d[0]:'例：資訊管理系',list:'dl-dept',dh:1})}</div>
+<datalist id="dl-sch">${[...new Set([...Object.keys(S116),...SCHOOLS])].map(s=>`<option value="${s}">`).join('')}</datalist><datalist id="dl-dept">${deptOpts()}</datalist><div id="dhelp">${deptHelp()}</div>${navb()}`}
+function qMap(){const k=pp(),p=P(),X=ex();
+return qhead(`「${esc(deptName())}」四年開哪些課？`,MODE==='motive'?'申請動機要把你的高職所學對準系上的課，所以先把系上的課搬進來。':'讀書計畫要用系上的課來練能力，所以先把系上的課搬進來。寫過申請動機的話，這裡已經帶入了。')+
+`<div class="box imp"><h3>最快的方法：把系上的科目表 PDF 拖進來</h3><ol class="st3"><li>${p.school.trim()&&p.dept.trim()?`<a class="btn ghost" href="${esc(searchUrl())}" target="_blank" rel="noopener">找「${esc(deptName())}」的課程表</a>`:'先在第 1 題填好學校和系，這裡會出現搜尋按鈕。'}</li><li>下載系上公告的「科目表」「學分計畫表」或「課程地圖」PDF，選最新入學年度的版本。</li><li>拖進下面的框，或點一下選檔。頁面會自動把課分到大一～大四。</li></ol>
+<label class="drop" id="drop"><input type="file" accept="application/pdf,.pdf" id="pdfin"><span>把 PDF 拖到這裡，或<b>點一下選檔</b></span></label><p class="hint" id="pdfst" aria-live="polite">${esc(pdfMsg)}</p></div>
+<div class="box ai-only"><h3>請 Claude 整理（比自動分類更準）</h3><p class="hint">讀進來的 PDF 文字會自動放在這裡；系上只有網頁的話，也可以把整段文字貼上。</p><textarea data-k="${k}.raw" rows="4" placeholder="在這裡貼上系網文字…">${esc(p.raw)}</textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="org">請 Claude 整理</button><span class="hint" id="orgst" style="margin:0"></span></div></div>
+<div class="q"><span class="lab">系上四年的課（自動帶入後請檢查，刪掉不是課名的字）</span><p class="hint">課名之間用頓號、逗號或換行分開。</p><div class="g4">${['y1','y2','y3','y4'].map((y,j)=>fld(k+'.'+y,{label:'大'+'一二三四'[j],rows:4,cm:1,ph:X.y[j]})).join('')}</div></div>
+<details class="sugg"${p.mods.trim()?' open':''}><summary>學程、模組、實習（有的話）</summary>${fld(k+'.mods',{label:'學程或課程模組',rows:3,hint:'一行一個，格式「名稱：課名、課名」。這是寫「想怎麼修」的依據。',ph:X.mods})}${fld(k+'.feat',{label:'實習、產學與其他資源',rows:2,ph:X.feat})}</details>${navb()}`}
+
+/* ---------- 申請動機題 ---------- */
+function expCard(e,i){const k='exps.'+i,h=ch(e.cat);
+return `<article class="exp"><div class="hd"><select data-k="${k}.cat" aria-label="類別" data-rr="1">${CATS.map(c=>`<option${c===e.cat?' selected':''}>${c}</option>`).join('')}</select><input class="t" data-k="${k}.title" value="${esc(e.title)}" placeholder="名稱" aria-label="名稱"><input class="w" data-k="${k}.when" value="${esc(e.when)}" placeholder="高二上" aria-label="時間"><button class="x" data-act="delExp" data-i="${i}" aria-label="刪除">✕</button></div>
+<label for="d-${e.id}">你做了什麼？（動詞開頭，寫你親手做的事）</label><textarea id="d-${e.id}" data-k="${k}.did" rows="2" placeholder="${esc(h[0])}">${esc(e.did)}</textarea>
+<div class="g2"><div><label for="r-${e.id}">做到什麼程度？（分數、名次、作品、證照）</label><input id="r-${e.id}" data-k="${k}.result" value="${esc(e.result)}" placeholder="${esc(h[1])}"></div><div><label for="l-${e.id}">練成了什麼能力？</label><input id="l-${e.id}" data-k="${k}.learned" value="${esc(e.learned)}" placeholder="${esc(h[2])}"></div></div>
+<div class="row" style="margin-top:8px"><button class="tool ai-only" data-act="fu" data-src="exp" data-i="${i}">請 Claude 追問我</button></div><div class="fu" id="fu-exp-${i}" aria-live="polite"></div></article>`}
+function qHs(){const ke=KE[S.ke]||KE['其他'];const L=hsExps();const sug=[...(ke.c['專業課程']||[]),...(ke.c['選修課程']||[])];
+return qhead('你高職修過哪些和這個系有關的課？','挑 2～4 門最有關的課（含選修、專題實作），每門回答三個小問題。這是申請動機最重要的素材。')+
+`${sug.length?`<div class="q"><span class="lab">本校${esc(S.ke)}的課（點一下加入）</span><div class="chips">${sug.map(t=>{const has=S.exps.some(e=>e.title===t);return `<button class="chip${has?' on':''}" data-act="addExp" data-cat="${(ke.c['專業課程']||[]).includes(t)?'專業課程':'選修課程'}" data-t="${esc(t)}"${has?' disabled':''}>${esc(t)}</button>`}).join('')}<button class="chip add" data-act="addExp" data-cat="專題實作" data-t="專題實作">＋ 專題實作</button></div><p class="hint">科目名稱參考本校課程計畫書，以你實際修過的為準。</p></div>`:`<p class="hint">在第 1 題選好科別，這裡會出現本校的課讓你點選。</p><div class="chips"><button class="chip add" data-act="addExp" data-cat="專業課程">＋ 自己新增一門課</button></div>`}
+${L.length?L.map(o=>expCard(o.e,o.i)).join(''):'<p class="empty">還沒有課。從上面點一門開始。</p>'}${navb()}`}
+function qMore(){const L=otherExps();const cats=CATS.filter(c=>!HSC.includes(c));
+return qhead('還有什麼能證明你的能力？','證照、競賽、社團、幹部、營隊、自學都可以。沒有也沒關係，可以直接按下一題。')+
+`<div class="chips">${cats.map(c=>`<button class="chip add" data-act="addExp" data-cat="${c}">＋ ${c}</button>`).join('')}</div>${L.map(o=>expCard(o.e,o.i)).join('')}${navb()}`}
+function brRow(r,i,withType){const b=`${pp()}.bridge.${i}`;
+return `<article class="br" data-t="${r.type}"><div class="bh"><b>「${esc(r.c)}」</b><span class="yt">${yl(r.c)}</span><button class="x" data-act="delBr" data-i="${i}" aria-label="移除">✕</button></div>
+${withType?seg('btype',['補強','全新'],r.type,` data-i="${i}"`)+`<p class="hint" style="margin-top:6px">${BTH[r.type]}</p>`:''}
+<label>${r.type==='延伸'?'接得上你高職的哪門課或經驗？（點選）':'高職有碰過的話，點選相關的課（選填）'}</label>${S.exps.length?`<div class="chips">${S.exps.map(e=>`<button class="chip${r.from.includes(e.id)?' on':''}" data-act="bfrom" data-i="${i}" data-e="${e.id}" aria-pressed="${r.from.includes(e.id)}">${esc(e.title||'（未命名）')}</button>`).join('')}</div>`:'<p class="hint">先回第 3 題寫高職的課。</p>'}
+<label for="n-${i}">${r.type==='延伸'?'你高職做到哪裡？想在這門課再學到什麼？':r.type==='補強'?'你目前缺什麼？':'你打算怎麼先準備？'}</label><input id="n-${i}" data-k="${b}.note" value="${esc(r.note)}" placeholder="${esc(ex().br[r.type])}"></article>`}
+function courseChips(act,on,dis){return ['y1','y2','y3','y4'].map((y,j)=>courses(y).length?`<p class="yl">大${'一二三四'[j]}</p><div class="chips">${courses(y).map(c=>`<button class="chip${on(c)?' on':''}" data-act="${act}" data-c="${esc(c)}" aria-pressed="${on(c)}"${dis&&dis(c)?' disabled title="已列在上一題"':''}>${esc(c)}</button>`).join('')}</div>`:'').join('')}
+function qExt(){const p=P();if(!allCourses().length)return qhead('系上哪幾門課，接得上你高職學過的？','')+`<p class="empty">需要系上的課。<br><button class="btn" style="margin-top:12px" data-act="go" data-i="1">回第 2 題</button></p>${navb()}`;
+const rows=p.bridge.map((r,i)=>({r,i})).filter(o=>o.r.type==='延伸');
+return qhead('系上哪幾門課，接得上你高職學過的？','挑 2～4 門。審查委員最想看到的，就是你的高職三年能接上系上哪些課。')+`<div class="q"><span class="lab">點選系上的課</span>${courseChips('addExt',c=>rows.some(o=>o.r.c===c))}</div>${rows.map(o=>brRow(o.r,o.i,false)).join('')}${navb()}`}
+function qGap(){const p=P();const rows=p.bridge.map((r,i)=>({r,i})).filter(o=>o.r.type!=='延伸');const ext=p.bridge.filter(r=>r.type==='延伸').map(r=>r.c);
+return qhead('哪些課你還不夠，或是全新的？','挑 1～3 門。誠實說出缺口，再說怎麼補，委員會覺得你想得很清楚。')+`<div class="q"><span class="lab">點選系上的課（上一題選過的不能再選）</span>${courseChips('addGap',c=>rows.some(o=>o.r.c===c),c=>ext.includes(c))}</div>${rows.map(o=>brRow(o.r,o.i,true)).join('')}${navb()}`}
+function qHow(){const k=pp(),md=mods(),p=P();
+return qhead('你打算怎麼修？','用一兩句話說出修課主軸：選哪個學程或方向、先修什麼打底、什麼時候做專題和實習。')+
+`${md.length?`<div class="q"><span class="lab">系上的學程或模組（點一下插入）</span><div class="chips">${md.map(m=>`<button class="chip" data-act="ins" data-k="${k}.focus" data-t="${esc(m.n)}">${esc(m.n)}</button>`).join('')}</div></div>`:''}
+${fld(k+'.focus',{label:'我的修課主軸',rows:4,hint:'公式：我打算以＿＿為主軸，大一大二先修＿＿打底，大三進入＿＿，大四用＿＿（專題或實習）整合。',ph:ex().focus,min:40,max:160})}
+<div class="q"><span class="lab">插入系上課名</span><div class="chips">${allCourses().map(c=>`<button class="chip" data-act="ins" data-k="${k}.focus" data-t="「${esc(c)}」">${esc(c)}</button>`).join('')}</div></div>${navb()}`}
+function qGo(){const k=pp(),e=P().end,g=e.path==='碩士',xe=ex().end[g?'grad':'job'];
+return qhead(MODE==='motive'?'這樣修，你想往哪裡去？':'畢業後，你想去哪裡？',MODE==='motive'?'一句話就好：想做的工作，或想讀的研究所。之後寫讀書計畫會從這裡倒推。':'讀書計畫從終點倒推。先決定畢業後是就業還是讀碩士，再寫出具體的目標。')+
+`<div class="q"><span class="lab">畢業後的方向</span>${seg('path',PATHS,e.path)}</div><div class="g2">${fld(k+'.end.goal',{label:g?'目標研究所或研究方向':'目標職務',ph:xe[0]})}${fld(k+'.end.field',{label:g?'研究領域':'產業',ph:xe[1]})}</div>${navb()}`}
+function genMotive(force){const p=P(),m=p.m;const hs=hsExps().map(o=>o.e).filter(e=>e.did.trim()).slice(0,3),ot=otherExps().map(o=>o.e).filter(e=>e.did.trim()||e.result.trim()).slice(0,2);
+const base=(hs.length?`高職三年，我在${S.ke||'高職'}打下了這些基礎：`+hs.map(e=>`在「${e.title||'｛課名｝'}」中，我${e.did.trim()}${e.result.trim()?`，${e.result.trim()}`:''}，練成了${e.learned.trim()||'｛能力｝'}。`).join(''):'')+(ot.length?'此外，'+ot.map(e=>`${e.cat}「${e.title||'｛名稱｝'}」${e.result.trim()||e.did.trim()}`).join('；')+'。':'');
+const align=[...p.bridge.filter(r=>r.type==='延伸'),...p.bridge.filter(r=>r.type!=='延伸')].map(brSentence).join('');
+const e=p.end,fut=e.goal.trim()?`這樣修完四年，我希望${e.path==='就業'?'成為':e.path==='碩士'?'進入':'先成為'}${e.goal.trim()}${e.field.trim()?`，在${e.field.trim()}發展`:''}。要具備的能力與四年安排，詳見讀書計畫。`:'';
+const v={base,align,how:p.focus.trim(),future:fut};for(const k in v){if(force||!m[k].trim())m[k]=v[k]}}
 function brSentence(r){const fr=r.from.map(expBy).filter(Boolean).map(e=>`「${e.title||'未命名'}」`).join('、');const y=yl(r.c);
 if(r.type==='延伸')return `高職${fr||'｛哪門課或哪段經驗｝'}是我的起點；貴系${y?y+'的':''}「${r.c}」能把它往上延伸${r.note?'——'+r.note:'到｛更深的層次｝'}。`;
 if(r.type==='補強')return `${fr?`雖然我在${fr}接觸過，但`:''}${r.note||'｛我目前不足的地方｝'}，所以需要靠${y?y+'的':''}「${r.c}」補強。`;
 return `「${r.c}」對我是全新的領域${r.note?'，'+r.note:'，｛我打算怎麼先準備｝'}。`}
+function qDraftM(){const p=P(),k=pp(),ac=allCourses();const c=mChecks();
+return qhead('你的申請動機草稿','頁面已經用你前面的答案組好四段。接下來只要讀一遍、改成你自己的語氣，把｛ ｝裡的字換掉。')+
+`<div class="row" style="margin-bottom:18px"><button class="btn ghost" data-act="regen">用前面的答案重新產生</button><span class="hint" style="margin:0">會取代下面四段目前的內容</span></div>
+${MT.map(([t,b,title,a,z],j)=>`<section class="ms"><h3>${title}</h3><input class="sub" data-k="${k}.m.${t}" value="${esc(p.m[t])}" placeholder="小標題（${esc(ex().sub[j])}）" aria-label="${title}的小標題">
+<textarea data-k="${k}.m.${b}" rows="${b==='align'?7:5}" aria-label="${title}">${esc(p.m[b])}</textarea><div class="cnt" data-count="${k}.m.${b}" data-min="${a}" data-max="${z}"></div>
+<div class="row">${(TPL[b]||[]).map((s,i)=>`<button class="tool" data-act="ins" data-k="${k}.m.${b}" data-t="${esc(s.replace('{科}',S.ke||'高職'))}">插入句型${TPL[b].length>1?' '+(i+1):''}</button>`).join('')}${b==='align'&&ac.length?`<details class="inl"><summary class="tool">插入系上課名</summary><div class="chips">${ac.map(x=>`<button class="chip" data-act="ins" data-k="${k}.m.align" data-t="「${esc(x)}」">${esc(x)}</button>`).join('')}</div></details>`:''}<button class="tool ai-only" data-act="fu" data-src="m" data-b="${b}" data-n="${title}">請 Claude 追問我</button></div><div class="fu" id="fu-m-${b}" aria-live="polite"></div></section>`).join('')}
+<p class="total" id="mtotal"></p>
+<h3 class="h3">送出前檢查</h3><ul class="checks">${c.map(([b,t,d])=>`<li class="${b?'ok':''}"><i>${b?'✓':'✕'}</i><span>${t}${d?`<small>${esc(d)}</small>`:''}</span></li>`).join('')}</ul>
+${outBox('m','申請動機')}${GH?`<p class="next"><a class="btn" href="../3/">接著寫讀書計畫 →</a><span class="hint">校系、課程和你的終點會自動帶過去。</span></p>`:''}`}
+
+/* ---------- 讀書計畫題 ---------- */
+function qNeed(){const p=P(),k=pp(),e=p.end,g=e.path==='碩士',X=ex();const used=p.abil.map(a=>a.name.trim());
+const links=e.goal.trim()?(e.path==='碩士'?`<a href="https://www.google.com/search?q=${encodeURIComponent(e.goal.trim()+' 碩士班 甄試 招生簡章')}" target="_blank" rel="noopener">查「${esc(e.goal)}」的甄試簡章</a>`:`<a href="https://www.104.com.tw/jobs/search/?keyword=${encodeURIComponent(e.goal.trim().replace(/^例：/,''))}" target="_blank" rel="noopener">到 104 人力銀行看「${esc(e.goal)}」的職缺要求</a>`+(e.path!=='就業'?`　<a href="https://www.google.com/search?q=${encodeURIComponent(e.goal.trim()+' 碩士班 甄試 招生簡章')}" target="_blank" rel="noopener">查碩士班甄試簡章</a>`:'')):'先在上一題寫好目標，這裡會出現查詢連結。';
+return qhead('到那裡，需要哪些能力？','列出 4～6 項。每項回答兩件事：為什麼你的終點需要它？你要怎麼證明自己有了它？')+
+`<div class="box"><h3>先去查一下</h3><p>${links}</p>${fld(k+'.end.src',{label:'你查到了什麼？（選填）',rows:2,ph:X.end[g?'grad':'job'][2]})}</div>
+<div class="q"><span class="lab">常見能力（點一下加入）</span><div class="chips">${[...new Set([...X.abp,...AB[e.path]])].map(t=>`<button class="chip${used.includes(t)?' on':''}" data-act="addAb" data-t="${t}"${used.includes(t)?' disabled':''}>${t}</button>`).join('')}<button class="chip add" data-act="addAb">＋ 自己寫一項</button></div></div>
+${p.abil.length?p.abil.map((a,i)=>{const b=`${k}.abil.${i}`;return `<div class="ab"><div><label for="an-${a.id}">能力</label><input class="nm" id="an-${a.id}" data-k="${b}.name" value="${esc(a.name)}" placeholder="${esc(X.ab.n)}"></div><button class="x" style="align-self:end" data-act="delAb" data-i="${i}" aria-label="刪除">✕</button>
+<div class="full"><label for="aw-${a.id}">為什麼你的終點需要它？</label><input id="aw-${a.id}" data-k="${b}.why" value="${esc(a.why)}" placeholder="${esc(X.ab.w[g?1:0])}"></div><div class="full"><label for="ac-${a.id}">怎麼證明你有了它？</label><input id="ac-${a.id}" data-k="${b}.check" value="${esc(a.check)}" placeholder="${esc(X.ab.c)}"></div></div>`}).join(''):'<p class="empty">還沒有能力。點上面的常見能力開始。</p>'}${navb()}`}
+function covered(){const p=P();return abilF().filter(a=>PH.some(([k])=>p.plan[k].ab.includes(a.id)))}
+function dest(){const p=P(),cv=covered().map(a=>a.id);return `<div>終點｜${esc(p.end.path)}</div><b>${esc(p.end.goal||'（還沒設定終點）')}</b><div class="tgs">${abilF().map(a=>`<span class="${cv.includes(a.id)?'':'no'}">${esc(a.name)}</span>`).join('')}</div>`}
+function pmap(){const p=P(),A=abilF(),cur=Q[step()][0];return PH.map(([k,n,sub])=>{const x=p.plan[k];const an=x.ab.map(id=>A.find(a=>a.id===id)).filter(Boolean).map(a=>a.name);const f=an.length||x.cs.length||x.proof.trim();
+return `<div class="ps${f?' f':''}${k===cur?' me':''}"><div class="d"></div><b>${n}</b><div class="gl">${sub}${x.cs.length?`｜${x.cs.length} 門課`:''}</div>${an.slice(0,3).map(t=>`<span class="tg">${esc(short(t,10))}</span>`).join('')}${an.length>3?`<span class="tg">＋${an.length-3}</span>`:''}</div>`}).join('')+`<div class="ps end"><div class="d"></div><b>終點</b><div class="gl">${esc(short(p.end.goal||'未設定',14))}</div></div>`}
+function qYear(ph){const p=P(),k=pp(),A=abilF(),x=p.plan[ph],b=`${k}.plan.${ph}`,[,n,sub]=PH.find(r=>r[0]===ph),hp=(grad()&&PHG[ph])||ex().ph[ph];
+if(!A.length)return qhead(`${n}要練成什麼？`,'')+`<p class="empty">需要先列出終點需要的能力。<br><button class="btn" style="margin-top:12px" data-act="go" data-i="3">回第 4 題</button></p>${navb()}`;
+const gapRows=p.bridge.filter(r=>r.type!=='延伸');
+const tip=ph==='pre'?(gapRows.length?`<p class="hint">你在申請動機說要補強或從零開始的課：${gapRows.map(r=>`「${esc(r.c)}」`).join('、')}，入學前可以先預習。</p>`:'<p class="hint">想想哪項能力你現在最弱，開學前先預習。</p>'):grad()&&ph==='y3'?'<p class="hint">要讀碩士：大三就要有專題研究經驗、穩定的成績，並查好目標研究所的甄試規定。</p>':grad()&&ph==='y4'?'<p class="hint">碩士班甄試多在大四上學期報名，專題成果要在那之前整理好。</p>':'';
+let cs='';if(ph!=='pre'){const own=courses(ph),oth=allCourses().filter(c=>!own.includes(c));const chip=c=>`<button class="chip${x.cs.includes(c)?' on':''}" data-act="pick" data-ph="${ph}" data-c="${esc(c)}" aria-pressed="${x.cs.includes(c)}">${esc(c)}</button>`;
+cs=`<div class="q"><span class="lab">靠哪些系上的課？</span>${own.length?`<div class="chips">${own.map(chip).join('')}</div>`:`<p class="hint">系上的課裡還沒有「${n}」的課。</p>`}${oth.length?`<details><summary class="hint" style="cursor:pointer;margin:0">其他年級的課也可以選</summary><div class="chips">${oth.map(chip).join('')}</div></details>`:''}</div>`}
+return qhead(`${n}要練成什麼？`,ph==='pre'?'錄取後到開學前，有半年多可以先補缺口。':`${n}的重點是「${sub}」。點選這一年要練的能力和要修的課，再寫一個做到就能打勾的成果。`)+
+`<div class="dest" id="dest">${dest()}</div><div class="pmap" id="pmap">${pmap()}</div><div class="unc" id="unc">${unc()}</div>${tip}
+<div class="q"><span class="lab">這一年練哪些能力？</span><div class="chips">${A.map(a=>`<button class="chip${x.ab.includes(a.id)?' on':''}" data-act="pab" data-ph="${ph}" data-a="${a.id}" aria-pressed="${x.ab.includes(a.id)}">${esc(a.name)}</button>`).join('')}</div></div>${cs}
+${fld(b+'.how',{label:ph==='pre'?'怎麼補？（自學、預習、證照）':'還要做什麼？（證照、競賽、實習、專題、自學）',rows:2,ph:hp[0]})}${fld(b+'.proof',{label:'做到就能打勾的成果',ph:hp[1],live:1})}${navb()}`}
+function unc(){const cv=covered().map(a=>a.id);const n=abilF().filter(a=>!cv.includes(a.id));return n.length?`還沒排進任何一年的能力：<b>${n.map(a=>esc(a.name)).join('、')}</b>`:''}
+function qDraftP(){const p=P(),k=pp(),c=pChecks();
+return qhead('你的讀書計畫草稿','頁面已經用你前面的答案組好讀書計畫。讀一遍，把句子改通順、補上細節就完成了。')+
+`<div class="row" style="margin-bottom:12px"><button class="btn ghost" data-act="regenP">用前面的答案重新產生</button><span class="hint" style="margin:0">會取代下面目前的內容</span></div>
+${fld(k+'.planText',{rows:22,min:600,max:1200})}
+<h3 class="h3">送出前檢查</h3><ul class="checks">${c.map(([b,t,d])=>`<li class="${b?'ok':''}"><i>${b?'✓':'✕'}</i><span>${t}${d?`<small>${esc(d)}</small>`:''}</span></li>`).join('')}</ul>
+${outBox('p','讀書計畫')}${GH?`<p class="next"><a class="btn ghost" href="../2/">← 回申請動機</a></p>`:''}`}
+
+/* ---------- 組稿與檢查 ---------- */
+function composeMotive(){const p=P(),m=p.m;const sec=[[m.t1,'高職三年的學習基礎',m.base],[m.t2,`對準${p.dept||'系上'}的課程規劃`,m.align],[m.t3,'我的修課規劃',m.how],[m.t4,'這樣修，通往哪裡',m.future]];
+return '申請動機\n\n'+sec.map(([t,d,b])=>`■ ${(t.trim()||d).replace(/^■\s*/,'')}\n${b.trim()||'【待補】'}`).join('\n\n')}
+function composePlan(){const p=P(),e=p.end,A=abilF();
+let s='讀書計畫\n\n■ 我的終點\n'+(e.goal.trim()?`${e.path==='就業'?'就業':e.path==='碩士'?'升學':'先就業、再讀碩士'}：${e.goal.trim()}${e.field.trim()?`（${e.field.trim()}）`:''}`:'【待補】');
+s+='\n\n■ 要到達終點，我需要的能力\n'+(A.length?A.map((a,j)=>`${j+1}. ${a.name.trim()}${a.why.trim()?'：'+a.why.trim():''}${a.check.trim()?`（檢核：${a.check.trim()}）`:''}`).join('\n'):'【待補】');
+s+='\n\n■ 四年發展計畫';
+PH.forEach(([k,n,sub])=>{const x=p.plan[k],L=[];const an=x.ab.map(id=>A.find(a=>a.id===id)).filter(Boolean).map(a=>a.name.trim());
+if(an.length)L.push('培養能力：'+an.join('、'));if(x.cs.length)L.push('修習課程：'+x.cs.map(c=>`「${c}」`).join('、'));if(x.how.trim())L.push((k==='pre'?'補強方式：':'做法：')+x.how.trim());if(x.proof.trim())L.push('檢核成果：'+x.proof.trim());
+s+=`\n【${n}｜${sub}】\n`+(L.length?L.map(l=>'・'+l).join('\n'):'・【待補】')});return s}
+const docText=()=>MODE==='motive'?composeMotive():(P().planText.trim()||composePlan());
+function common(t){const cl=CLICHE.filter(w=>t.includes(w));return [[!cl.length,'沒有空泛詞',cl.length?'出現：'+cl.join('、'):''],[!/【待補】/.test(t),'沒有【待補】',''],[!/[{｛][^}｝]*[}｝]/.test(t),'句型裡的｛ ｝都換成自己的話了','']]}
+function mChecks(){const p=P(),ms=composeMotive(),ac=allCourses();const cited=ac.filter(c=>ms.includes('「'+c+'」')).length;const hs=hsExps().filter(o=>o.e.did.trim()&&o.e.result.trim()).length;
+const ext=p.bridge.filter(r=>r.type==='延伸'),extOk=ext.filter(r=>r.from.length).length;const mL=len(p.m.base+p.m.align+p.m.how+p.m.future);
+return [[!!(p.school.trim()&&p.dept.trim()),'已選定校系',p.school+p.dept],[['y1','y2','y3','y4'].every(y=>courses(y).length),'四個年級都有系上課程',`共 ${ac.length} 門`],[hs>=2,'至少 2 門高職課程寫了做法和成果',`目前 ${hs} 門`],
+[extOk>=2,'至少 2 門系上課程接得上高職所學',`${extOk} 門`],[p.bridge.some(r=>r.type!=='延伸'),'寫出至少 1 門要補強或全新的課',''],[!!p.focus.trim(),'寫好修課主軸',''],
+[cited>=3,'用「」點名至少 3 門系上課程',`目前 ${cited} 門`],[mL>=600&&mL<=1100,'全文 600～1,100 字',`目前 ${mL} 字`],...common(ms)]}
+function pChecks(){const p=P(),t=docText(),A=abilF();const chk=A.filter(a=>a.check.trim()).length,cv=covered().length;const phOk=PH.filter(([k])=>p.plan[k].proof.trim()).length;const cs=PH.reduce((n,[k])=>n+p.plan[k].cs.length,0);const L=len(t);
+return [[!!p.end.goal.trim(),'有明確終點（職務或研究所）',p.end.goal],[A.length>=4&&chk===A.length,'至少 4 項能力，每項都有證明方式',`${A.length} 項，有證明方式 ${chk}`],[A.length>0&&cv===A.length,'每項能力都排進了某一年',`${cv}/${A.length}`],
+[phOk===5,'入學前到大四都有可檢核成果',`${phOk}/5`],[cs>=6,'用了至少 6 門系上課程',`目前 ${cs} 門`],[L>=600&&L<=1200,'全文 600～1,200 字',`目前 ${L} 字`],...common(t)]}
+
+/* ---------- AI ---------- */
+function brief(){const p=P(),L=[],A=abilF();
+L.push(`【目標校系】${p.school}${p.dept}`,`【學生】國立草屯商工 ${S.ke||'（未填科別）'} 高三`);
+L.push('【系上課程地圖】\n'+['y1','y2','y3','y4'].map((y,j)=>`大${'一二三四'[j]}：${courses(y).join('、')||'（未填）'}`).join('\n'));
+if(p.mods.trim())L.push('【學程／課程模組】\n'+p.mods.trim());if(p.feat.trim())L.push(`【實習、產學與資源】${p.feat}`);
+if(S.exps.length)L.push('【學生的高職學習與經歷】\n'+S.exps.map(e=>`・［${e.cat}］${e.title||'（未命名）'}${e.when?`（${e.when}）`:''}｜做了：${e.did||'—'}｜成果：${e.result||'—'}｜練成：${e.learned||'—'}`).join('\n'));
+if(p.bridge.length)L.push('【課程銜接】\n'+p.bridge.map(r=>`・「${r.c}」${yl(r.c)?`（${yl(r.c)}）`:''}｜${r.type}｜高職基礎：${r.from.map(expBy).filter(Boolean).map(e=>`「${e.title}」`).join('')||'無'}｜說明：${r.note||'—'}`).join('\n'));
+if(p.focus.trim())L.push(`【修課主軸】${p.focus}`);
+L.push(`【畢業後的終點】${p.end.path}：${p.end.goal||'（未填）'}${p.end.field?`（${p.end.field}）`:''}${p.end.src?`\n查到的資料：${p.end.src}`:''}`);
+if(MODE==='plan'){if(A.length)L.push('【需要的能力】\n'+A.map((a,j)=>`${j+1}. ${a.name}｜為什麼需要：${a.why||'—'}｜怎麼證明：${a.check||'—'}`).join('\n'));
+const pl=PH.map(([k,n])=>{const x=p.plan[k];const an=x.ab.map(id=>A.find(a=>a.id===id)).filter(Boolean).map(a=>a.name);const a=[an.length&&`培養：${an.join('、')}`,x.cs.length&&`課程：${x.cs.map(c=>`「${c}」`).join('')}`,x.how.trim()&&`做法：${x.how}`,x.proof.trim()&&`檢核：${x.proof}`].filter(Boolean);return a.length?`〈${n}〉${a.join('｜')}`:''}).filter(Boolean);if(pl.length)L.push('【四年安排】\n'+pl.join('\n'))}
+return L.join('\n\n')}
+const RULE_COMMON=`寫作規則：只能使用【資料】中的事實（課程、經歷、分數、名次、證照、數字、系上課程與學程），不可捏造；資料不足處用【待補：需要補充的內容】標出。引用系上課程時，課名必須逐字取自【系上課程地圖】或【學程／課程模組】，並用「」標示。語氣第一人稱、誠懇、專業、精簡，多用動詞與數字。禁止出現：從小就、一直以來、離家近、交通便利、頂尖學府、充滿熱忱、學以致用、多元發展、培養多方面興趣、提升綜合能力、資源豐富。使用繁體中文，只輸出正文，不要前言或結語。`;
+const R_M=`你是台灣技職體系的資深升學輔導老師，也擔任過國立科技大學「四技二專特殊選才」的書面審查委員。請用下方【資料】替這位高三學生寫出可直接放進備審資料的「申請動機」，水準要達到國立科大審查委員眼中的前段班。
+申請動機的定義：以學生高職三年的學習，對準申請校系的課程規劃與開設課程，說明他想怎麼修課，作為未來發展的基礎。不是自傳，不歌頌學校。
+約 700～1000 字，四段，每段前加一個具體的小標題（以■開頭，8～16 字）：
+（一）高職三年的學習基礎：歸納 2～3 項能力，每項附高職課程、專題、證照或競賽的證據（含數字）。
+（二）對準系上的課程規劃：依【課程銜接】說明高職所學接上系上哪些課（延伸）、哪些不足要靠哪些課補強、哪些是全新挑戰；至少點名 3 門系上課程。
+（三）我想怎麼修課：依【修課主軸】與【學程／課程模組】，說明必修如何打底、專業選修與學程怎麼選、專題與實習怎麼安排，以及理由。
+（四）這樣修，通往哪裡：一兩句連到【畢業後的終點】。
+${RULE_COMMON}第一行寫「申請動機」。`;
+const R_P=`你是台灣技職體系的資深升學輔導老師，也擔任過國立科技大學「四技二專特殊選才」的書面審查委員。請用下方【資料】替這位高三學生寫出可直接放進備審資料的「讀書計畫」，水準要達到國立科大審查委員眼中的前段班。
+讀書計畫的定義：以畢業後就業或攻讀碩士所需具備的能力為依據，排出四年的發展計畫。
+約 700～1000 字，依序寫：■我的終點（就業職務或碩士方向與領域）；■需要的能力（4～6 項，每項說明為什麼需要、如何證明）；■四年發展計畫（入學前、大一、大二、大三、大四，每階段寫培養哪些能力、透過哪些系上課程與證照、競賽、實習或專題、可檢核成果）。每一項能力都要在某個階段被養成。若終點是碩士，要安排專題研究、研究方法、成績與甄試準備的時間點。
+${RULE_COMMON}第一行寫「讀書計畫」。`;
+const R_REV=t=>`你是國立科技大學「四技二專特殊選才」的書面審查委員。下面是一位高職高三學生的【資料】與他目前的【${t}】。請只根據這些內容評論，不要捏造。
+評審標準：${t==='申請動機'?'申請動機應以高職三年的學習對準本系的課程規劃與開設課程，說明想怎麼修課。':'讀書計畫應以畢業後就業或攻讀碩士所需的能力為依據，排出四年發展計畫。'}
+請依序輸出：一、四個面向各給 1～5 分，每項 1～2 句理由，並指出原文哪一句該怎麼改：${t==='申請動機'?'1.高職所學與本系課程的對應 2.修課規劃是否具體合理 3.證據具體度 4.文字精煉度':'1.終點→能力→四年的推導是否成立 2.四年安排的可檢核性 3.對系上課程的運用 4.文字精煉度'}。二、最該先改的 3 件事。三、面試時委員最可能追問的 3 個問題。使用繁體中文，直接、具體、不客套。`;
+const promptDraft=()=>(MODE==='motive'?R_M:R_P)+'\n\n【資料】\n'+brief();
+const promptReview=()=>{const t=MODE==='motive'?'申請動機':'讀書計畫';return R_REV(t)+'\n\n【資料】\n'+brief()+`\n\n【${t}】\n`+docText()};
+const promptFu=(sec,txt)=>`你是高職升學輔導老師，正在一對一指導學生寫國立科技大學特殊選才的申請動機。學生申請：${deptName()}。申請動機的重點是「高職三年所學如何對準系上的課、想怎麼修課」。他正在寫「${sec}」，目前內容如下：\n\n${txt||'（還沒寫）'}\n\n請提出 3 個追問，逼他寫出更具體的行動、數字，或這段學習和系上哪門課的關係。每個問題一行，以「•」開頭，每題不超過 45 字。不要給答案、不要稱讚、不要其他文字。使用繁體中文。`;
+const promptOrg=raw=>`下面是學生從大學系所網站複製、或從科目表 PDF 讀出的文字。請整理成 JSON，格式：{"y1":["大一課名"],"y2":[],"y3":[],"y4":[],"mods":["學程或模組名稱：課名、課名"],"feat":"實習、產學合作、實驗室、證照輔導、國際交流等，一段文字"}。規則：課名與學程名逐字保留原文，不可自行新增；不要放通識、體育、國文、英文等共同課程；看不出年級的課放進最可能的年級；沒有的欄位給空字串或空陣列。只輸出 JSON。\n\n資料：\n${raw.slice(0,30000)}`;
+function outBox(w,name){const p=P(),ai=MODE==='motive'?p.aiM:p.aiP,kind=MODE==='motive'?p.aiKindM:p.aiKindP;
+return `<div class="oh"><h3>完成的${name}</h3><div class="row"><button class="btn" data-act="copy" data-w="doc">複製全文</button><button class="btn ghost dl-only" data-act="dl" data-w="doc">下載文字檔</button></div></div>
+<section class="ai-only box" style="margin-top:20px"><h3>請 Claude 幫忙</h3><p class="hint">Claude 只會用你填的事實，不足處標【待補】。會使用你自己 Claude 帳號的用量，第一次會先詢問。</p>
+<div class="row"><button class="btn" data-act="ai" data-w="draft">寫成正式稿</button><button class="btn ghost" data-act="ai" data-w="review">審查委員健檢</button><button class="btn warn" data-act="stop" id="stopb" hidden>停止</button></div>
+<div class="oh"><h3 id="aih" style="font-size:17px">${kind==='review'?'健檢結果':kind==='draft'?'Claude 正式稿':''}</h3><div class="row" id="aicp"${ai?'':' hidden'}><button class="btn ghost" data-act="copy" data-w="ai">複製</button><button class="btn ghost dl-only" data-act="dl" data-w="ai">下載</button></div></div><div class="out" id="aiout">${esc(ai||'結果會出現在這裡。')}</div></section>
+<div class="box" style="margin-top:20px"><h3>請老師或 AI 看看</h3><p class="hint">提示詞已經包含你填的資料和評分標準，貼到 AI 對話框就能用；也可以直接把全文交給老師。</p><div class="row"><button class="btn ghost" data-act="copy" data-w="pd">複製「寫正式稿」提示詞</button><button class="btn ghost" data-act="copy" data-w="pr">複製「健檢」提示詞</button></div></div>`}
+
+/* ---------- 能力：Claude、下載 ---------- */
+let sample=null,dls=null,ctl=null;
+const cl=window.claude;
+const GH=!cl;
+if(!cl)document.body.classList.add('dl');
+if(cl&&cl.use){cl.use('sample').then(f=>{if(f){sample=f;document.body.classList.add('ai')}}).catch(()=>{});cl.use('downloads').then(f=>{if(f){dls=f;document.body.classList.add('dl')}}).catch(()=>{})}
+function aiErr(e){const c=e&&e.code;if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){document.body.classList.remove('ai');return '這裡目前無法使用 Claude。請改用「複製提示詞」。'}
+return ({rate_limited:'用得太頻繁或已達用量上限，請稍後再試。',session_expired:'請重新登入 Claude 後再試。',refused:'這段內容 Claude 無法處理，請調整後再試。',cancelled:'已停止。',prompt_too_large:'內容太長，請精簡後再試。',invalid_json:'整理失敗，請再按一次，或貼少一點文字。'})[c]||'連線中斷，請再按一次。'}
+async function ask(prompt,el,tier,fin){if(!sample)return;if(ctl)ctl.abort();ctl=new AbortController();const my=ctl;el.textContent='Claude 思考中⋯（第一次使用會先詢問你是否允許）';const sb=$('#stopb');if(sb)sb.hidden=false;
+try{const r=await sample(prompt,{signal:my.signal,modelTier:tier,onText:({text})=>{el.textContent=text}});el.textContent=r.text+(r.truncated?'\n\n（內容被截斷，請分段再試）':'');fin&&fin(r.text)}
+catch(e){el.textContent=(e&&e.text?e.text+'\n\n':'')+aiErr(e)}finally{if(ctl===my){ctl=null;if(sb)sb.hidden=true}}}
+async function saveText(fn,data,type){if(dls)return dls.save({filename:fn,data});if(cl)throw{code:'unavailable'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?'已複製':'無法自動複製，請手動選取')}}
+const fname=s=>(P().school+P().dept+'_'+s).replace(/[\\/:*?"<>|\s]+/g,'')+'.txt';
+const textOf=w=>({doc:docText,ai:()=>MODE==='motive'?P().aiM:P().aiP,pd:promptDraft,pr:promptReview})[w]();
+
+/* ---------- 側欄 ---------- */
+const roc=([y,m,d])=>`${y-1911}/${m}/${d}`;
+function daysTo([y,m,d]){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-t)/864e5)}
+function tl(){return `<h3>116 學年度時程</h3><p class="note">四技二專特殊選才聯合招生；日期以聯合甄選委員會公告為準。</p><ul class="tl">${TL.map(([a,b,t])=>{const s=daysTo(a),e=daysTo(b||a);const tag=e<0?'':s<=0?'<em>進行中</em>':`<em>還有 ${s} 天</em>`;return `<li class="${e<0?'past':''}"><time>${roc(a)}${b?'–'+b[1]+'/'+b[2]:''}</time><span>${t} ${tag}</span></li>`}).join('')}</ul><p><a href="https://www.jctv.ntut.edu.tw/enter42/s42/" target="_blank" rel="noopener">簡章與各校甄審辦法（技專校院招生委員會聯合會）</a></p>`}
+const CASES=`<details class="case"><summary>範例 A｜會計事務科 → 資訊管理系</summary><p><b>做對的：</b>申請動機直接點名系上 4 門課；會計資訊證照連到「財務系統與資料庫」。</p><p><b>沒做到的：</b>沒說清楚高職哪門課接上系上哪門課，也沒說要怎麼修；讀書計畫只列課名，沒從職涯需要的能力倒推。</p></details>
+<details class="case"><summary>範例 B｜商業經營科 → 國立科大金融系</summary><p><b>做對的：</b>終點很具體（財務分析師、CFA），這是讀書計畫正確的起點。</p><p><b>沒做到的：</b>沒有從終點拆出能力再排進各年級；申請動機沒對照系上課程，高職的「金融與證券投資實務」、財報競賽都沒接上任何一門課。</p></details>
+<details class="case"><summary>範例 C｜跨領域學士學程（一般大學）</summary><p><b>做對的：</b>「修課藍圖」把系上課程分成主軸模組，一眼看出四年怎麼修。</p><p><b>注意：</b>這份偏個人散文；科大要更聚焦在高職所學與課程的對應。</p></details>`;
+function outcomes(){const d=dom();const o=[...OUT.filter(x=>x[0]===d),...OUT.filter(x=>x[0]!==d)];return `<h3>可檢核成果參考</h3><p class="note">常見選項，名稱與報考資格以主辦單位公告為準。</p>${o.map(([k,t,v])=>`<p><b>${t}</b>${k===d?'（你的領域）':''}：${v}</p>`).join('')}`}
+const SIDE={
+who:()=>`<h3>委員在找什麼</h3><p><b>申請動機</b>：你的高職三年，能不能接上系上開的課？你知不知道要怎麼修？</p><p><b>讀書計畫</b>：你知不知道畢業後要去哪裡、需要哪些能力、四年怎麼練成？</p>${tl()}`,
+map:()=>`<h3>去哪裡找</h3><ol><li>系網「課程資訊」：課程地圖、必選修科目表（多半是 PDF，可直接拖進頁面上的框）</li><li>系網或教務處：學程、課程模組介紹</li><li>系網：校外實習、產學合作</li></ol><h3>讀課程表的重點</h3><p><b>必修</b>是骨架；<b>學程與模組</b>是你可以選的方向；<b>實習與專題</b>是證明你會做的地方。</p>`,
+hs:()=>`<h3>課程就是你的證據</h3><p>挑和目標系有關的課，寫出你在那門課<b>做了什麼、做到什麼程度</b>。</p><div class="pair"><p class="w"><b>弱</b>這門課讓我學到很多。</p><p class="s"><b>強</b>${esc(ch('專業課程')[0].replace(/^例：/,''))}，${esc(ch('專業課程')[1].replace(/^例：/,''))}。</p></div><p class="note">句子為示意。</p>`,
+more:()=>`<h3>沒得名也能寫</h3><p>寫你發現了什麼問題、下一次怎麼改。能自我修正，是委員很重視的學習力。</p>`,
+ext:()=>`<h3>三種銜接</h3><div class="kind"><b>延伸</b><span>高職學過，系上帶你更深。證明你有基礎。</span></div><div class="kind"><b>補強</b><span>碰過但不夠。證明你知道自己缺什麼。</span></div><div class="kind"><b>全新</b><span>從零開始。證明你知道怎麼準備。</span></div><p style="margin-top:10px">這一題只挑「延伸」的課，下一題再挑補強和全新。</p>`,
+gap:()=>`<h3>缺口不丟臉</h3><p>全部都說「接得上」反而不可信。挑 1～3 門你還不夠的課，說出缺什麼、怎麼先準備。讀書計畫的「入學前」會從這裡接著寫。</p>`,
+how:()=>`<h3>修課主軸公式</h3><p class="formula">以＿＿為主軸，<br>大一大二先修＿＿打底，<br>大三進入＿＿，<br>大四用＿＿整合。</p>${CASES.split('</details>')[2]}</details>`,
+go:()=>`<h3>一句話就好</h3><p>申請動機的最後一段只要一兩句。詳細的能力與四年安排，寫在讀書計畫裡。</p>`,
+end:()=>`<h3>從終點倒推</h3><p>讀書計畫不是把四年課表抄一遍，而是：終點需要什麼能力 → 每項能力在哪一年、用什麼方法練成 → 怎麼證明。</p>${CASES.split('</details>')[1]}</details>`,
+need:()=>`<h3>能力去哪裡查</h3><p><b>就業</b>：人力銀行職缺的工作內容、擅長工具、證照要求；勞動部 iCAP 職能基準。</p><p><b>讀碩士</b>：目標研究所的招生簡章（甄試項目、要繳的資料）、教授與實驗室的研究主題。</p><h3>寫成能證明的樣子</h3><p>「溝通能力」太空；「能向客戶說明系統流程，實習主管評核達 B 以上」才能檢核。</p>`,
+year:()=>outcomes(),
+draft:()=>MODE==='motive'?`<h3>強句和弱句（${ex().n}）</h3>${ex().pairs.map(([w,s])=>`<div class="pair"><p class="w"><b>弱</b>${w}</p><p class="s"><b>強</b>${s}</p></div>`).join('')}<p class="note">句子為示意。</p><h3>範例拆解</h3>${CASES}<h3>送出前</h3><ul><li>每個志願都要有專屬版本。</li><li>請老師讀一次，並把修課規劃口頭講給他聽——面試會問。</li></ul>`:`${outcomes()}<h3>送出前</h3><ul><li>終點、能力、四年安排要前後一致。</li><li>請老師讀一次，並口頭說明為什麼這樣排——面試會問。</li></ul>${tl()}`};
+
+/* ---------- 進度檔 ---------- */
+let pendingLoad=null;
+function snapHashOf(x){const keep=S;S=x;const h=snapHash();S=keep;return h}
+async function loadFile(f){let o;try{o=JSON.parse(await f.text())}catch(e){toast('讀不懂這個檔案，請選「下載進度檔」存下的檔案');return}
+const d=o&&o.app==='ttvs-special-plan'?o.data:o;if(!d||typeof d!=='object'||!Array.isArray(d.ps)){toast('這不是本網頁的進度檔');return}
+const n=fix(d);n.savedHash=snapHashOf(n);n.savedAt=o.savedAt||n.savedAt||'';
+if(hasData()&&snapHash()!==n.savedHash){pendingLoad=n;const a=$('#loadask');a.innerHTML=`<span>這台電腦上已經有${S.name?'「'+esc(S.name)+'」的':''}資料。要改成載入${n.name?'「'+esc(n.name)+'」':''}${n.savedAt?' '+esc(n.savedAt)+' ':''}的進度檔嗎？畫面上的資料會被取代。</span><button class="btn" data-act="loadYes">載入進度檔</button><button class="btn ghost" data-act="loadNo">取消</button>`;a.hidden=false;a.scrollIntoView({block:'nearest'});return}
+S=n;saveNow();render(1);toast(`已載入${S.name?'「'+S.name+'」':''}的進度`)}
+
+/* ---------- 畫面 ---------- */
+const RENDER={who:qWho,map:qMap,hs:qHs,more:qMore,ext:qExt,gap:qGap,how:qHow,go:qGo,end:qGo,need:qNeed,pre:()=>qYear('pre'),y1:()=>qYear('y1'),y2:()=>qYear('y2'),y3:()=>qYear('y3'),y4:()=>qYear('y4'),draft:()=>MODE==='motive'?qDraftM():qDraftP()};
+function render(top){const id=Q[step()][0],p=P();
+if(id==='draft'){if(MODE==='motive'&&!len(p.m.base+p.m.align+p.m.how+p.m.future)){genMotive(false);saveNow()}if(MODE==='plan'&&!p.planText.trim()){p.planText=composePlan();saveNow()}}
+renderHead();$('#main').innerHTML=RENDER[id]();$('#side').innerHTML=(SIDE[id]||SIDE[/^(pre|y\d)$/.test(id)?'year':'who'])();updateCounters();
+if(top){const r=$('#main').getBoundingClientRect();if(r.top<0)window.scrollTo({top:window.scrollY+r.top-12,behavior:'smooth'})}}
+
+/* ---------- 動作 ---------- */
+function arm(b,t){if(b.dataset.armed)return true;b.dataset.armed='1';const o=b.textContent;b.textContent=t;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},4000);return false}
+function insert(path,text){const ta=document.querySelector(`[data-k="${CSS.escape(path)}"]`);const cur=String(get(path)||'');let nv,pos;
+if(ta&&ta.dataset.touched&&cur){const a=ta.selectionStart,b=ta.selectionEnd;nv=cur.slice(0,a)+text+cur.slice(b);pos=a+text.length}else{nv=cur.trim()?cur.replace(/\s+$/,'')+(text.startsWith('「')||cur.length<30?'':'\n')+text:text;pos=nv.length}
+set(path,nv);if(ta){ta.value=nv;ta.focus();ta.setSelectionRange(pos,pos);ta.dataset.touched='1'}updateCounters();saveSoon()}
+function togg(arr,v){const j=arr.indexOf(v);j<0?arr.push(v):arr.splice(j,1);return j<0}
+function mark(b,on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+function addBridge(c,type){const p=P(),j=p.bridge.findIndex(r=>r.c===c);if(j>=0)p.bridge.splice(j,1);else p.bridge.push({c,type,from:[],when:'',note:''});saveNow();render()}
 const A={
-go:b=>{S.step=+b.dataset.i;saveNow();render(1)},
-next:()=>{S.step=Math.min(LAST,S.step+1);saveNow();render(1)},
+go:b=>{S[STEPK]=+b.dataset.i;saveNow();render(1)},
+next:()=>{if(Q[step()][0]==='who'&&!done('who')){toast('先填好目標學校和系，才能往下');const f=$('#f-'+pp().replace('.','-')+'-school');f&&f.focus();return}S[STEPK]=Math.min(LAST,step()+1);saveNow();render(1)},
 proj:b=>{S.cur=+b.dataset.i;saveNow();render()},
-addProj:()=>{if(S.ps.length>=6)return;S.ps.push(newP());S.cur=S.ps.length-1;S.step=0;saveNow();render(1);toast('已新增志願，高職經歷會共用')},
-addComp:()=>{P().comps.push('');saveNow();render();const d=$('details.sugg');if(d)d.open=true;const l=document.querySelectorAll('.ci input');l.length&&l[l.length-1].focus()},
-delComp:b=>{P().comps.splice(+b.dataset.i,1);saveNow();render();const d=$('details.sugg');if(d)d.open=true},
+addProj:()=>{if(S.ps.length>=6)return;S.ps.push(newP());S.cur=S.ps.length-1;S[STEPK]=0;saveNow();render(1);toast('已新增志願，高職的課和經歷會共用')},
+pickDept:b=>{P().dept=b.dataset.t;saveNow();render()},
 addExp:b=>{const e={id:uid(),cat:b.dataset.cat,title:b.dataset.t||'',when:'',did:'',result:'',learned:''};S.exps.push(e);saveNow();render();const el=document.getElementById('d-'+e.id);if(el){el.closest('.exp').scrollIntoView({behavior:'smooth',block:'center'});(e.title?el:el.closest('.exp').querySelector('.t')).focus({preventScroll:true})}},
 delExp:b=>{if(!arm(b,'再按刪除'))return;const e=S.exps.splice(+b.dataset.i,1)[0];S.ps.forEach(p=>p.bridge.forEach(r=>{r.from=r.from.filter(x=>x!==e.id)}));saveNow();render()},
-addBr:b=>{const p=P(),c=b.dataset.c,j=p.bridge.findIndex(r=>r.c===c);if(j<0)p.bridge.push({c,type:'延伸',from:[],when:'',note:''});else p.bridge.splice(j,1);saveNow();render()},
+addExt:b=>addBridge(b.dataset.c,'延伸'),
+addGap:b=>addBridge(b.dataset.c,'補強'),
 delBr:b=>{P().bridge.splice(+b.dataset.i,1);saveNow();render()},
 btype:b=>{P().bridge[+b.dataset.i].type=b.dataset.t;saveNow();render()},
 bfrom:b=>{const r=P().bridge[+b.dataset.i];mark(b,togg(r.from,b.dataset.e));saveSoon()},
 ins:b=>insert(b.dataset.k,b.dataset.t),
-insExp:b=>{const e=expBy(b.dataset.e);if(!e)return;insert(pp()+'.m.base',`在「${e.title||'｛名稱｝'}」${e.when?`（${e.when}）`:''}，我${e.did||'｛做了什麼｝'}${e.result?`，${e.result}`:''}，練成了${e.learned||'｛能力｝'}。`)},
-insBr:b=>{const r=P().bridge[+b.dataset.i];if(r)insert(pp()+'.m.align',brSentence(r))},
-insEnd:()=>{const e=P().end;insert(pp()+'.m.future',`這樣修完四年，我希望${e.path==='就業'?'成為':e.path==='碩士'?'進入':'先成為'}${e.goal}${e.field?`，在${e.field}發展`:''}。要具備的能力與四年安排，詳見讀書計畫。`)},
 path:b=>{P().end.path=b.dataset.t;saveNow();render()},
-pickDept:b=>{P().dept=b.dataset.t;saveNow();render()},
 addAb:b=>{const a={id:uid(),name:b.dataset.t||'',why:'',check:''};P().abil.push(a);saveNow();render();const el=document.getElementById((a.name?'aw-':'an-')+a.id);if(el){el.closest('.ab').scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true})}},
 delAb:b=>{if(!arm(b,'再按'))return;const p=P(),a=p.abil.splice(+b.dataset.i,1)[0];PH.forEach(([k])=>{p.plan[k].ab=p.plan[k].ab.filter(x=>x!==a.id)});saveNow();render()},
 pab:b=>{mark(b,togg(P().plan[b.dataset.ph].ab,b.dataset.a));$('#pmap').innerHTML=pmap();$('#dest').innerHTML=dest();$('#unc').innerHTML=unc();saveSoon()},
 pick:b=>{const x=P().plan[b.dataset.ph],c=b.dataset.c,on=togg(x.cs,c);document.querySelectorAll(`[data-act="pick"][data-ph="${b.dataset.ph}"]`).forEach(o=>{if(o.dataset.c===c)mark(o,on)});$('#pmap').innerHTML=pmap();saveSoon()},
+regen:b=>{if(!arm(b,'會取代四段內容，再按一次確定'))return;genMotive(true);saveNow();render();toast('已重新產生')},
+regenP:b=>{if(!arm(b,'會取代目前內容，再按一次確定'))return;P().planText=composePlan();saveNow();render();toast('已重新產生')},
 copy:b=>copyText(textOf(b.dataset.w)),
-dl:async b=>{const w=b.dataset.w;if(!dls){if(cl)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([textOf(w)],{type:'text/plain;charset=utf-8'}));a.download=fname({m:'申請動機',p:'讀書計畫',ai:P().aiKind==='review'?'健檢':'正式稿'}[w]);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return}try{await dls.save({filename:fname({m:'申請動機',p:'讀書計畫',ai:P().aiKind==='review'?'健檢':'正式稿'}[w]),data:textOf(w)})}catch(e){if(e&&e.code==='declined')return;if(e&&['unavailable','host_unavailable','not_granted'].includes(e.code))document.body.classList.remove('dl');toast('下載失敗，請改用複製')}},
-fu:b=>{let sec,txt,el;if(b.dataset.src==='exp'){const i=+b.dataset.i,e=S.exps[i];sec=`高職經歷：${e.title}（${e.cat}）`;txt=`行動：${e.did}\n成果：${e.result}\n練成：${e.learned}`;el=$('#fu-exp-'+i)}else{sec='申請動機－'+b.dataset.n;txt=P().m[b.dataset.b];el=$('#fu-m-'+b.dataset.b)}ask(promptFu(sec,txt),el,'quick')},
-ai:b=>{const p=P(),w=b.dataset.w;if(!p.school||!p.dept){toast('請先在第一站選定校系');return}$('#aih').textContent=w==='review'?'健檢結果':'Claude 正式稿';$('#aicp').hidden=true;
-ask(w==='review'?promptReview():promptDraft(),$('#aiout'),'complex',t=>{p.ai=t;p.aiKind=w;saveNow();const c=$('#aicp');if(c)c.hidden=false})},
+dl:async b=>{const w=b.dataset.w,nm=MODE==='motive'?'申請動機':'讀書計畫';try{await saveText(fname(w==='ai'?nm+'_Claude':nm),textOf(w),'text/plain;charset=utf-8')}catch(e){if(e&&e.code==='declined')return;toast('下載失敗，請改用複製')}},
+fu:b=>{let sec,txt,el;if(b.dataset.src==='exp'){const i=+b.dataset.i,e=S.exps[i];sec=`高職經歷：${e.title}（${e.cat}）`;txt=`做了：${e.did}\n成果：${e.result}\n練成：${e.learned}`;el=$('#fu-exp-'+i)}else{sec=b.dataset.n;txt=P().m[b.dataset.b];el=$('#fu-m-'+b.dataset.b)}ask(promptFu(sec,txt),el,'quick')},
+ai:b=>{const p=P(),w=b.dataset.w;$('#aih').textContent=w==='review'?'健檢結果':'Claude 正式稿';$('#aicp').hidden=true;
+ask(w==='review'?promptReview():promptDraft(),$('#aiout'),'complex',t=>{if(MODE==='motive'){p.aiM=t;p.aiKindM=w}else{p.aiP=t;p.aiKindP=w}saveNow();const c=$('#aicp');if(c)c.hidden=false})},
 stop:()=>{if(ctl)ctl.abort()},
-org:async b=>{const p=P(),st=$('#orgst');if(!sample||!p.raw.trim()){st.textContent='請先貼上系網文字。';return}b.disabled=true;st.textContent='整理中⋯（第一次使用會先詢問你是否允許）';
+org:async b=>{const p=P(),st=$('#orgst');if(!sample||!p.raw.trim()){st.textContent='請先貼上系網文字或拖入 PDF。';return}b.disabled=true;st.textContent='整理中⋯（第一次使用會先詢問你是否允許）';
 try{const d=await sample.json(promptOrg(p.raw),{modelTier:'default'});if(!d||typeof d!=='object')throw{code:'invalid_json'};const arr=v=>Array.isArray(v)?v.map(String).map(s=>s.trim()).filter(Boolean):[];
 ['y1','y2','y3','y4'].forEach(y=>{const add=arr(d[y]).filter(c=>!courses(y).includes(c));if(add.length)p[y]=[...courses(y),...add].join('、')});
 const nm=arr(d.mods).filter(m=>!p.mods.includes(m));if(nm.length)p.mods=[p.mods.trim(),...nm].filter(Boolean).join('\n');
-const nc=arr(d.comps);if(nc.length){const old=p.comps.map(s=>s.trim()).filter(Boolean);p.comps=[...old,...nc.filter(c=>!old.includes(c))]}
-['feat','career','goals'].forEach(a=>{const v=typeof d[a]==='string'?d[a].trim():'';if(v)p[a]=p[a].trim()?p[a].trim()+'\n'+v:v});
-p.raw='';saveNow();render();toast('已分類，請逐項檢查')}catch(e){st.textContent=aiErr(e);b.disabled=false}},
-imp:()=>{const t=$('#imp').value.trim();if(!t)return;try{const o=JSON.parse(t);S=fix(o&&o.app==='ttvs-special-plan'?o.data:o);saveNow();render(1);toast('已匯入')}catch(e){toast('進度碼格式不對')}},
-reset:b=>{if(!arm(b,dirty()?'還沒下載進度檔！再按一次仍要清除':'再按一次就清除'))return;S=fresh();saveNow();render(1);toast('已清除這台電腦上的資料')},
+const v=typeof d.feat==='string'?d.feat.trim():'';if(v)p.feat=p.feat.trim()?p.feat.trim()+'\n'+v:v;
+p.raw='';saveNow();render();toast('已整理，請逐格檢查')}catch(e){st.textContent=aiErr(e);b.disabled=false}},
 saveFile:async()=>{const now=new Date(),z=n=>String(n).padStart(2,'0');const stamp=`${now.getFullYear()}${z(now.getMonth()+1)}${z(now.getDate())}-${z(now.getHours())}${z(now.getMinutes())}`;const label=`${now.getMonth()+1}/${now.getDate()} ${z(now.getHours())}:${z(now.getMinutes())}`;
 const nm=(S.name||'').trim().replace(/[\\/:*?"<>|\s]+/g,'');const fn=`${nm||'未填姓名'}_特殊選才進度_${stamp}.json`;
-const prev=[S.savedAt,S.savedHash];S.savedAt=label;S.savedHash=snapHash();const data=JSON.stringify({app:'ttvs-special-plan',ver:2,name:S.name||'',savedAt:label,data:S});
-try{if(dls)await dls.save({filename:fn,data});else if(!cl){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}else throw{code:'unavailable'}
-saveNow();saveStatus();toast(nm?'已下載進度檔':'已下載。建議在第 1 站填姓名，檔名才分得出是誰的')}catch(e){[S.savedAt,S.savedHash]=prev;saveStatus();if(e&&e.code==='declined')return;toast('下載失敗，請改到最後一站複製進度碼')}},
+const prev=[S.savedAt,S.savedHash];S.savedAt=label;S.savedHash=snapHash();const data=JSON.stringify({app:'ttvs-special-plan',ver:3,name:S.name||'',savedAt:label,data:S});
+try{await saveText(fn,data,'application/json');saveNow();saveStatus();toast(nm?'已下載進度檔':'已下載。建議在第 1 題填姓名，檔名才分得出是誰的')}catch(e){[S.savedAt,S.savedHash]=prev;saveStatus();if(e&&e.code==='declined')return;toast('下載失敗，請再試一次')}},
 loadYes:()=>{if(!pendingLoad)return;S=pendingLoad;pendingLoad=null;$('#loadask').hidden=true;saveNow();render(1);toast(`已載入${S.name?'「'+S.name+'」':''}的進度`)},
-loadNo:()=>{pendingLoad=null;$('#loadask').hidden=true}};
+loadNo:()=>{pendingLoad=null;$('#loadask').hidden=true},
+reset:b=>{if(!arm(b,dirty()?'還沒下載進度檔！再按一次仍要清除':'再按一次就清除'))return;S=fresh();saveNow();render(1);toast('已清除這台電腦上的資料')}};
+
+/* ---------- 事件 ---------- */
 const main=$('#main');
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();if(b.dataset.act==='next'&&S.step===0&&!done(0)){toast('先填好目標學校和系，才能往下');const f0=$('#f-'+pp().replace('.','-')+'-school');f0&&f0.focus();return}f(b)}});
-main.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;set(k,e.target.value);updateCounters();saveSoon();if(e.target.dataset.live&&$('#pmap'))$('#pmap').innerHTML=pmap()});
-main.addEventListener('input',e=>{if(e.target.dataset.dh)refreshDeptHelp()});
-main.addEventListener('change',e=>{if(e.target.id==='pdfin'){const f=e.target.files&&e.target.files[0];if(f)handlePdf(f);return}if(e.target.dataset.rr)render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b)}});
+main.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;set(k,e.target.value);updateCounters();saveSoon();if(e.target.dataset.live&&$('#pmap'))$('#pmap').innerHTML=pmap();if(e.target.dataset.dh)refreshDeptHelp()});
+main.addEventListener('change',e=>{if(e.target.id==='pdfin'){const f=e.target.files&&e.target.files[0];if(f)handlePdf(f);return}if(e.target.dataset.rr){const k=e.target.dataset.k;if(k)set(k,e.target.value);saveNow();render()}});
+main.addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA')e.target.dataset.touched='1'});
+document.addEventListener('change',e=>{if(e.target.id==='loadf'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)loadFile(f)}});
 const dz=e=>e.target&&e.target.closest?e.target.closest('#drop'):null;
 document.addEventListener('dragover',e=>{const d=dz(e);if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=dz(e);if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=dz(e);if(d){e.preventDefault();d.classList.remove('over');const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)handlePdf(f)}});
-main.addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA')e.target.dataset.touched='1'});
 window.addEventListener('pagehide',saveNow);
 render();
+
 }
 </script>
 </body>
