@@ -36,6 +36,15 @@ a{color:var(--pr)}
 .projs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .pj{font:inherit;font-size:14px;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer}
 .pj.on{background:#fff;color:#0b4f8a;border-color:#fff;font-weight:700}
+.savebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25)}
+.pj.sv{background:#fff;color:#0b4f8a;border-color:#fff;font-weight:700;display:inline-flex;align-items:center;min-height:42px;position:relative}
+.pj.sv.clr{background:transparent;color:#fff;border-color:rgba(255,255,255,.55);font-weight:500}
+.pj.sv input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.pj.sv:focus-within{outline:3px solid #ffd166;outline-offset:2px}
+#savest{font-size:14px;opacity:.9}
+#savest b{color:#ffd166}
+.loadask{margin-top:12px;background:#fff;color:#10131a;border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.loadask .btn{min-height:40px}
 .pj:focus-visible,.st:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 ol.route{list-style:none;margin:20px 0 0;padding:4px 0 6px;display:flex}
 ol.route li{flex:1 0 96px;position:relative}
@@ -55,7 +64,9 @@ li.cur .lb{font-weight:900}
     <p class="kick">給草屯商工高三同學｜國立科大特殊選才</p>
     <h1>申請動機＋讀書計畫 引導工作坊</h1>
     <p class="sub">申請動機：把高職三年學到的，一門一門對準系上開的課，說清楚你想怎麼修。讀書計畫：從畢業後的工作或碩士倒推，列出需要的能力，排成四年的發展計畫。</p>
-    <p class="sub note2">範例會依你的科別和目標系自動切換。資料只存在這台電腦的瀏覽器；用學校共用電腦寫完，記得到最後一站複製進度碼，再清除資料。</p>
+    <p class="sub note2">範例會依你的科別和目標系自動切換。可以分好幾堂課寫：每堂課結束按「下載進度檔」，下次在任何電腦按「上傳進度檔」接著寫。用學校共用電腦，下載後記得按「清除這台電腦的資料」。</p>
+    <div class="savebar"><button class="pj sv dl-only" data-act="saveFile">下載進度檔</button><label class="pj sv" for="loadf">上傳進度檔<input type="file" id="loadf" accept=".json,application/json"></label><button class="pj sv clr" data-act="reset">清除這台電腦的資料</button><span id="savest" aria-live="polite"></span></div>
+    <div class="loadask" id="loadask" hidden></div>
     <div class="projs" id="projs"></div>
     <nav class="scroll" aria-label="步驟"><ol class="route" id="route"></ol></nav>
   </div>
@@ -337,7 +348,7 @@ const TL=[[[2026,12,14],[2026,12,18],'網路報名：一次選定最多 6 個校
 function uid(){return 'e'+Math.random().toString(36).slice(2,9)}
 const newPlan=()=>Object.fromEntries(PH.map(([k])=>[k,{ab:[],cs:[],how:'',proof:''}]));
 const newP=()=>({school:'',dept:'',route:ROUTES[0],qual:'',score:'',docs:'',goals:'',comps:[],y1:'',y2:'',y3:'',y4:'',mods:'',feat:'',career:'',raw:'',bridge:[],focus:'',m:{t1:'',base:'',t2:'',align:'',t3:'',how:'',t4:'',future:''},end:{path:'就業',goal:'',field:'',src:''},abil:[],plan:newPlan(),ai:'',aiKind:''});
-const fresh=()=>({v:2,ke:'',exps:[],cur:0,step:0,ps:[newP()]});
+const fresh=()=>({v:2,name:'',ke:'',exps:[],cur:0,step:0,ps:[newP()],savedAt:'',savedHash:0});
 const str=v=>typeof v==='string'?v:'';
 function fixP(p){p=p&&typeof p==='object'?p:{};const r=Object.assign(newP(),p);const om=p.m||{};
 r.m=Object.assign(newP().m,om);
@@ -397,7 +408,11 @@ case 5:return !!p.end.goal.trim()&&abilF().length>=4;
 case 6:{const a=abilF();return a.length>0&&covered().length===a.length&&PH.filter(([k])=>p.plan[k].ab.length).length>=4}
 default:return checks().every(c=>c[0])}}
 
-function renderHead(){
+const snapHash=()=>{const t=JSON.stringify({...S,step:0,cur:0,savedAt:'',savedHash:0});let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
+const hasData=()=>S.exps.length>0||S.ps.some(p=>p.school.trim()||p.dept.trim()||p.y1.trim()||p.bridge.length||p.abil.length);
+const dirty=()=>hasData()&&snapHash()!==S.savedHash;
+function saveStatus(){const e=$('#savest');if(!e)return;e.innerHTML=!hasData()?'每堂課結束按「下載進度檔」，下次在任何電腦上傳就能接著寫。':S.savedAt&&!dirty()?`已存成進度檔（${esc(S.savedAt)}）`:S.savedAt?`上次存檔 ${esc(S.savedAt)}，<b>之後的修改還沒下載</b>`:'<b>這次寫的內容還沒下載成進度檔</b>'}
+function renderHead(){saveStatus();
 $('#projs').innerHTML=S.ps.map((p,i)=>`<button class="pj${i===S.cur?' on':''}" data-act="proj" data-i="${i}">${esc((p.school.replace(/^國立/,'').replace('科技大學','科大')+' '+p.dept).trim()||'志願 '+(i+1))}</button>`).join('')+(S.ps.length<6?`<button class="pj" data-act="addProj">＋ 新增志願</button>`:'');
 $('#route').innerHTML=STEPS.map((s,i)=>`<li class="${i===S.step?'cur':done(i)?'done':''}"><button class="st" data-act="go" data-i="${i}"${i===S.step?' aria-current="step"':''}><span class="dot">${done(i)&&i!==S.step?'✓':i+1}</span><span class="lb">${s}</span></button></li>`).join('');
 const c=$('#route li.cur'),nv=$('#route').parentNode;if(c&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft+=c.getBoundingClientRect().left-nv.getBoundingClientRect().left-nv.clientWidth/2+c.offsetWidth/2}
@@ -411,7 +426,7 @@ if(L)return `<div class="q"><span class="lab">${esc(sc)}在 116 技職特才組�
 return `${sc&&/^國立/.test(sc)&&p.route===ROUTES[0]?`<p class="hint" style="color:var(--ac)">「${esc(sc)}」不在 116 技職特才組的國立學校名單上（或名稱打法不同），請從清單選校名，或核對簡章。</p>`:''}${ke.d.length?`<p class="hint">${esc(S.ke)}常見的方向：${ke.d.map(esc).join('、')}（系名依各校而異）</p>`:''}`}
 function s0(){const k=pp(),ke=KE[S.ke]||KE['其他'];
 return `<h2>你要申請哪一個校系？</h2><p class="lead">每一份申請動機和讀書計畫，都只寫給一個校系，因為你要對準的是「這個系」開的課。先把目標定下來；要報好幾個志願，就用上方「＋ 新增志願」各做一份。</p>
-<div class="g2">${sel('ke',['',...Object.keys(KE)],'我就讀的科別',1)}${sel(k+'.route',ROUTES,'招生管道')}
+${fld('name',{label:'姓名（只用來命名進度檔，不會寫進稿子）',ph:'例：王小明'})}<div class="g2">${sel('ke',['',...Object.keys(KE)],'我就讀的科別',1)}${sel(k+'.route',ROUTES,'招生管道')}
 ${fld(k+'.school',{label:'目標學校',ph:'例：國立虎尾科技大學',list:'dl-sch',dh:1})}${fld(k+'.dept',{label:'目標系（組）',ph:ke.d[0]?'例：'+ke.d[0]:'例：資訊管理系',list:'dl-dept',dh:1})}</div>
 <datalist id="dl-sch">${[...new Set([...Object.keys(S116),...SCHOOLS])].map(s=>`<option value="${s}">`).join('')}</datalist><datalist id="dl-dept">${deptOpts()}</datalist>
 <div id="dhelp">${deptHelp()}</div>
@@ -522,7 +537,7 @@ return `<h2>產出、健檢、送出前檢查</h2><p class="lead">下面是用�
 <div class="row"><button class="btn" data-act="ai" data-w="draft">寫成正式稿</button><button class="btn ghost" data-act="ai" data-w="review">審查委員健檢</button><button class="btn warn" data-act="stop" id="stopb" hidden>停止</button></div>
 <div class="oh"><h3 id="aih" style="font-size:17px">${p.aiKind==='review'?'健檢結果':p.aiKind==='draft'?'Claude 正式稿':''}</h3><div class="row" id="aicp"${p.ai?'':' hidden'}><button class="btn ghost" data-act="copy" data-w="ai">複製</button><button class="btn ghost dl-only" data-act="dl" data-w="ai">下載 .txt</button></div></div><div class="out" id="aiout">${esc(p.ai||'結果會出現在這裡。')}</div></section>
 <div class="box" style="margin-top:36px"><h3>沒有 Claude 按鈕？複製提示詞</h3><p class="hint">提示詞已經包含你填的所有資料和寫作規則，貼到 Claude 或你常用的 AI 對話框就能用。</p><div class="row"><button class="btn ghost" data-act="copy" data-w="pd">複製「寫正式稿」提示詞</button><button class="btn ghost" data-act="copy" data-w="pr">複製「健檢」提示詞</button></div></div>
-<div class="box"><h3>存檔與換電腦</h3><p class="hint">資料只存在這台電腦的這個瀏覽器。換電腦或要給老師看，先複製進度碼，到另一台貼上匯入。</p><div class="row"><button class="btn ghost" data-act="copy" data-w="json">複製進度碼</button></div><textarea id="imp" rows="2" placeholder="把進度碼貼在這裡" style="margin-top:12px" aria-label="進度碼"></textarea><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="imp">匯入進度碼</button><button class="btn warn" data-act="reset">清除全部資料</button></div></div>
+<div class="box"><h3>存檔與換電腦</h3><p class="hint">每堂課結束，按頁首的「下載進度檔」；下次在任何電腦按「上傳進度檔」就能接著寫。下載功能不能用時，才改用下面的進度碼：複製後自己保存，換電腦時貼上匯入。</p><div class="row"><button class="btn ghost" data-act="copy" data-w="json">複製進度碼</button></div><textarea id="imp" rows="2" placeholder="把進度碼貼在這裡" style="margin-top:12px" aria-label="進度碼"></textarea><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="imp">匯入進度碼</button><button class="btn warn" data-act="reset">清除全部資料</button></div></div>
 ${navb()}`}
 
 /* ---------- compose & checks ---------- */
@@ -671,6 +686,15 @@ const p=P();p.raw=text.slice(0,30000);const res=parseCourses(pages);const n=appl
 const c=['y1','y2','y3','y4'].map((y,j)=>`大${'一二三四'[j]} ${res.out[y].length}`).join('、');
 say(n?`已從 PDF 讀到課程：${c} 門，已放進下面的欄位。請逐格檢查，刪掉不是系上專業課的字（例如表格標題、類別名稱）。${sample?'想更準，可以按「請 Claude 整理」。':''}`:`PDF 有文字，但沒分辨出年級。可能是排版特殊：${sample?'請按「請 Claude 整理」，或':'請'}照下方欄位手動貼上。讀到的文字已放進整理框。`)}
 
+/* ---------- 進度檔 ---------- */
+let pendingLoad=null;
+async function loadFile(f){let o;try{o=JSON.parse(await f.text())}catch(e){toast('讀不懂這個檔案，請選「下載進度檔」存下的 .json');return}
+const d=o&&o.app==='ttvs-special-plan'?o.data:o;if(!d||typeof d!=='object'||!Array.isArray(d.ps)){toast('這不是本網頁的進度檔');return}
+const n=fix(d);n.savedHash=snapHashOf(n);n.savedAt=o.savedAt||n.savedAt||'';
+if(hasData()&&snapHash()!==n.savedHash){pendingLoad=n;const a=$('#loadask');a.innerHTML=`<span>這台電腦上已經有${S.name?'「'+esc(S.name)+'」的':''}資料。要改成載入${n.name?'「'+esc(n.name)+'」':''}${n.savedAt?' '+esc(n.savedAt)+' ':''}的進度檔嗎？畫面上的資料會被取代。</span><button class="btn" data-act="loadYes">載入進度檔</button><button class="btn ghost" data-act="loadNo">取消</button>`;a.hidden=false;a.scrollIntoView({block:'nearest'});return}
+S=n;saveNow();render(1);toast(`已載入${S.name?'「'+S.name+'」':''}的進度${S.savedAt?'（'+S.savedAt+'）':''}`)}
+function snapHashOf(x){const keep=S;S=x;const h=snapHash();S=keep;return h}
+document.addEventListener('change',e=>{if(e.target.id==='loadf'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)loadFile(f)}});
 /* ---------- render ---------- */
 const STEPF=[s0,s1,s2,s3,s4,s5,s6,s7];
 function render(top){renderHead();$('#main').innerHTML=STEPF[S.step]();$('#side').innerHTML=SIDE[S.step]();updateCounters();if(top){const r=$('#main').getBoundingClientRect();if(r.top<0)window.scrollTo({top:window.scrollY+r.top-12,behavior:'smooth'})}}
@@ -725,8 +749,15 @@ const nm=arr(d.mods).filter(m=>!p.mods.includes(m));if(nm.length)p.mods=[p.mods.
 const nc=arr(d.comps);if(nc.length){const old=p.comps.map(s=>s.trim()).filter(Boolean);p.comps=[...old,...nc.filter(c=>!old.includes(c))]}
 ['feat','career','goals'].forEach(a=>{const v=typeof d[a]==='string'?d[a].trim():'';if(v)p[a]=p[a].trim()?p[a].trim()+'\n'+v:v});
 p.raw='';saveNow();render();toast('已分類，請逐項檢查')}catch(e){st.textContent=aiErr(e);b.disabled=false}},
-imp:()=>{const t=$('#imp').value.trim();if(!t)return;try{S=fix(JSON.parse(t));saveNow();render(1);toast('已匯入')}catch(e){toast('進度碼格式不對')}},
-reset:b=>{if(!arm(b,'再按一次就全部清除'))return;S=fresh();saveNow();render(1);toast('已清除')}};
+imp:()=>{const t=$('#imp').value.trim();if(!t)return;try{const o=JSON.parse(t);S=fix(o&&o.app==='ttvs-special-plan'?o.data:o);saveNow();render(1);toast('已匯入')}catch(e){toast('進度碼格式不對')}},
+reset:b=>{if(!arm(b,dirty()?'還沒下載進度檔！再按一次仍要清除':'再按一次就清除'))return;S=fresh();saveNow();render(1);toast('已清除這台電腦上的資料')},
+saveFile:async()=>{const now=new Date(),z=n=>String(n).padStart(2,'0');const stamp=`${now.getFullYear()}${z(now.getMonth()+1)}${z(now.getDate())}-${z(now.getHours())}${z(now.getMinutes())}`;const label=`${now.getMonth()+1}/${now.getDate()} ${z(now.getHours())}:${z(now.getMinutes())}`;
+const nm=(S.name||'').trim().replace(/[\\/:*?"<>|\s]+/g,'');const fn=`${nm||'未填姓名'}_特殊選才進度_${stamp}.json`;
+const prev=[S.savedAt,S.savedHash];S.savedAt=label;S.savedHash=snapHash();const data=JSON.stringify({app:'ttvs-special-plan',ver:2,name:S.name||'',savedAt:label,data:S});
+try{if(dls)await dls.save({filename:fn,data});else if(!cl){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}else throw{code:'unavailable'}
+saveNow();saveStatus();toast(nm?'已下載進度檔':'已下載。建議在第 1 站填姓名，檔名才分得出是誰的')}catch(e){[S.savedAt,S.savedHash]=prev;saveStatus();if(e&&e.code==='declined')return;toast('下載失敗，請改到最後一站複製進度碼')}},
+loadYes:()=>{if(!pendingLoad)return;S=pendingLoad;pendingLoad=null;$('#loadask').hidden=true;saveNow();render(1);toast(`已載入${S.name?'「'+S.name+'」':''}的進度`)},
+loadNo:()=>{pendingLoad=null;$('#loadask').hidden=true}};
 const main=$('#main');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();if(b.dataset.act==='next'&&S.step===0&&!done(0)){toast('先填好目標學校和系，才能往下');const f0=$('#f-'+pp().replace('.','-')+'-school');f0&&f0.focus();return}f(b)}});
 main.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;set(k,e.target.value);updateCounters();saveSoon();if(e.target.dataset.live&&$('#pmap'))$('#pmap').innerHTML=pmap()});
